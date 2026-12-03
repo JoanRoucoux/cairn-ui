@@ -205,7 +205,7 @@ describe('UiMenu', () => {
 
     await userEvent.click(trigger);
 
-    expect(menu.style.transformOrigin).toBe('bottom right');
+    expect(menu.style.transformOrigin).toBe('right bottom');
     expect(menu.style.top).toBe('476px');
   });
 

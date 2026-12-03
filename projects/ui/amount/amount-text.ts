@@ -16,8 +16,7 @@ import { amountSegments } from './speak-amount';
     @if (segment.kind === 'text') {
       <ng-container>{{ segment.text }}</ng-container>
     } @else {
-      <span aria-hidden="true">{{ segment.text }}</span
-      ><span class="sr-only">{{ labels()[segment.kind] }}</span>
+      <span aria-hidden="true">{{ segment.text }}</span><span class="sr-only">{{ labels()[segment.kind] }}</span>
     }
   }`,
 })

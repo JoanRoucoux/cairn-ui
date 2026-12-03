@@ -260,7 +260,7 @@ export class UiMenu {
     this.#host.style.left = `${left}px`;
     this.#host.style.right = 'auto';
     this.#host.style.bottom = 'auto';
-    this.#host.style.transformOrigin = fitsBelow ? 'top right' : 'bottom right';
+    this.#host.style.transformOrigin = fitsBelow ? 'right top' : 'right bottom';
   }
 }
 
