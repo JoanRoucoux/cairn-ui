@@ -117,7 +117,7 @@ describe('UiSegmented', () => {
 
     const thumb = fixture.nativeElement.querySelector('[data-thumb]') as HTMLElement;
     expect(thumb.style.transform).toBe('translateX(100%)');
-    expect(thumb.style.width).toContain('(100% - 4px)');
+    expect(thumb.style.width).toBe('calc(33.3333% - 1.33333px)');
   });
 
   it('renders no thumb when the value matches no option', async () => {
