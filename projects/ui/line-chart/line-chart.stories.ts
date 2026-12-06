@@ -261,7 +261,7 @@ export const RangeTransitionSettles: Story = {
         <div style="width: 640px; height: 240px;">
           <ui-line-chart [points]="points()" label="Net worth" startLabel="Start" [valueFormat]="valueFormat" />
         </div>
-        <button type="button" (click)="switchRange()">Switch range</button>
+        <button class="cursor-pointer" type="button" (click)="switchRange()">Switch range</button>
       `,
     };
   },
@@ -301,8 +301,8 @@ export const SameRangeReloadDrawsAtOnce: Story = {
         <div style="width: 640px; height: 240px;">
           <ui-line-chart [points]="points()" [rangeKey]="rangeKey()" label="Net worth" startLabel="Start" [valueFormat]="valueFormat" />
         </div>
-        <button type="button" (click)="reload()">Reload</button>
-        <button type="button" (click)="switchRange()">Switch range</button>
+        <button class="cursor-pointer" type="button" (click)="reload()">Reload</button>
+        <button class="cursor-pointer" type="button" (click)="switchRange()">Switch range</button>
       `,
     };
   },

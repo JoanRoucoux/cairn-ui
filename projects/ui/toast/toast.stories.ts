@@ -15,20 +15,32 @@ import { UiToasts } from './toasts';
   imports: [UiActionBar, UiButton, UiDialog, UiToaster, UiTab, UiTabBar],
   template: `
     <div class="p-4">
-      <button class="rounded-control border border-(--border) px-4 py-2" type="button" (click)="show()">
+      <button class="rounded-control cursor-pointer border border-(--border) px-4 py-2" type="button" (click)="show()">
         Show a toast
       </button>
-      <button class="rounded-control border border-(--border) px-4 py-2" type="button" (click)="showError()">
+      <button
+        class="rounded-control cursor-pointer border border-(--border) px-4 py-2"
+        type="button"
+        (click)="showError()"
+      >
         Show an error
       </button>
-      <button class="rounded-control border border-(--border) px-4 py-2" type="button" (click)="dialog.set(true)">
+      <button
+        class="rounded-control cursor-pointer border border-(--border) px-4 py-2"
+        type="button"
+        (click)="dialog.set(true)"
+      >
         Open a dialog
       </button>
     </div>
     <ui-toaster />
     @if (dialog()) {
       <ui-dialog heading="Enter a price" open (dismissed)="dialog.set(false)">
-        <button class="rounded-control border border-(--border) px-4 py-2" type="button" (click)="show()">
+        <button
+          class="rounded-control cursor-pointer border border-(--border) px-4 py-2"
+          type="button"
+          (click)="show()"
+        >
           Show a toast over the dialog
         </button>
         <button dialogActions type="button" ui-button variant="outline" (click)="dialog.set(false)">Close</button>

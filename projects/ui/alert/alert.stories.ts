@@ -109,7 +109,7 @@ const appearing = (fadeIn: boolean): Story => ({
     props: { shown: false, fadeIn },
     template: `
       <div style="max-width: 342px" class="flex flex-col gap-3">
-        <button type="button" class="rounded-control border border-(--border) px-4 py-2" (click)="shown = true">Sign in</button>
+        <button type="button" class="cursor-pointer rounded-control border border-(--border) px-4 py-2" (click)="shown = true">Sign in</button>
         @if (shown) {
           <ui-alert [fadeIn]="fadeIn">Incorrect username or password.</ui-alert>
         }

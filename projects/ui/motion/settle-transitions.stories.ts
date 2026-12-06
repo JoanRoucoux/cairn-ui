@@ -45,7 +45,7 @@ class MountedPage {
 @Component({
   selector: 'ui-story-mount-host',
   template: `
-    <button class="m-4" type="button" (click)="mount()">Open the page</button>
+    <button class="m-4 cursor-pointer" type="button" (click)="mount()">Open the page</button>
     <ng-container #slot />
   `,
 })

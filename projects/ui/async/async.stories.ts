@@ -82,7 +82,7 @@ inside a form. \`align\` centers the block (\`auto\`: from 64rem), \`card\` draw
           </div>
           <div asyncEmpty class="rounded-control flex flex-col items-start gap-2 bg-(--background) p-4">
             <span class="text-label text-(--muted-foreground)">This account has no holdings yet. Add one or import a CSV.</span>
-            <button type="button" class="rounded-control text-label h-9 bg-(--card) px-3 font-medium shadow-[inset_0_0_0_1px_var(--border)]">Add a holding</button>
+            <button type="button" class="cursor-pointer rounded-control text-label h-9 bg-(--card) px-3 font-medium shadow-[inset_0_0_0_1px_var(--border)]">Add a holding</button>
           </div>
           <span class="text-body font-medium tabular-nums">8 592,00 €</span>
         </ui-async>

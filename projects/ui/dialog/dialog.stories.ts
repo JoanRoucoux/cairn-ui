@@ -193,7 +193,7 @@ const longBody: Story = {
         (dismissed)="open = false"
       >
         @for (row of rows; track row) {
-          <button type="button" class="flex w-full rounded-control px-3 py-2 text-left text-label hover:bg-(--glow)">Row {{ row }} of a body taller than the screen.</button>
+          <button type="button" class="cursor-pointer flex w-full rounded-control px-3 py-2 text-left text-label hover:bg-(--glow)">Row {{ row }} of a body taller than the screen.</button>
         }
         <button dialogActions ui-button variant="outline" class="max-lg:hidden" (click)="open = false">Cancel</button>
         <button dialogActions ui-button (click)="open = false">Buy 10 shares</button>

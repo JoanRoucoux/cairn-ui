@@ -63,7 +63,45 @@ const focusRingGuard = {
   },
 };
 
-export const annotations = [a11yAddonAnnotations, projectAnnotations, layoutAnnotations, focusRingGuard];
+const CLICKABLE_SELECTOR = [
+  'a[href]',
+  'button',
+  'summary',
+  'select',
+  'input[type="checkbox"]',
+  'input[type="radio"]',
+  '[role^="menuitem"]',
+  '[role="tab"]',
+  '[role="option"]',
+  '[role="switch"]',
+  '[role="button"]',
+].join(',');
+
+const isClickable = (el: Element): boolean => {
+  if (!(el instanceof HTMLElement) || el.matches(':disabled') || el.inert) return false;
+  if (el.closest('[aria-disabled="true"], .sb-wrapper')) return false;
+  return getComputedStyle(el).pointerEvents !== 'none';
+};
+
+const pointerCursorGuard = {
+  afterEach: () => {
+    const missing = [...document.querySelectorAll(CLICKABLE_SELECTOR)]
+      .filter((el) => isClickable(el) && getComputedStyle(el).cursor !== 'pointer')
+      .map((el) => `${describe(el)} (cursor: ${getComputedStyle(el).cursor})`);
+
+    if (missing.length > 0) {
+      throw new Error(`Pointer cursor missing on a clickable element:\n${missing.join('\n')}`);
+    }
+  },
+};
+
+export const annotations = [
+  a11yAddonAnnotations,
+  projectAnnotations,
+  layoutAnnotations,
+  focusRingGuard,
+  pointerCursorGuard,
+];
 
 setProjectAnnotations(annotations);
 

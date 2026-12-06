@@ -79,7 +79,7 @@ export const ActiveChangeIsImmediate: Story = {
         <a ui-tab href="#" [active]="current === 'portfolio'">Portfolio</a>
         <a ui-tab href="#" [active]="current === 'holdings'">Holdings</a>
       </nav></div>
-      <button type="button" (click)="current = current === 'portfolio' ? 'holdings' : 'portfolio'">Navigate</button>
+      <button class="cursor-pointer" type="button" (click)="current = current === 'portfolio' ? 'holdings' : 'portfolio'">Navigate</button>
     `,
   }),
   play: async ({ canvasElement }) => {
