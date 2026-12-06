@@ -96,7 +96,7 @@ export const CurrentPageArrivesAtOnce: Story = {
       <a uiAvatarLink href="#" [attr.aria-current]="current ? 'page' : null">
         <ui-avatar initials="AL" label="Profile" size="auto" />
       </a>
-      <button type="button" (click)="current = !current">Navigate</button>
+      <button class="cursor-pointer" type="button" (click)="current = !current">Navigate</button>
     `,
   }),
   play: async ({ canvasElement }) => {

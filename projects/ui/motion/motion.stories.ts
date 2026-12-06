@@ -31,7 +31,7 @@ const meta: Meta = {
     props: { shown: true },
     template: `
       <div class="flex flex-col items-start gap-4 p-4">
-        <button type="button" class="rounded-control border border-(--border) px-4 py-2" (click)="shown = !shown">{{ shown ? 'Leave' : 'Enter' }}</button>
+        <button type="button" class="cursor-pointer rounded-control border border-(--border) px-4 py-2" (click)="shown = !shown">{{ shown ? 'Leave' : 'Enter' }}</button>
         @if (shown) {
           <div data-testid="fade" class="ui-enter-fade rounded-container border border-(--border) bg-(--card) p-4" animate.leave="ui-leave-fade">ui-enter-fade</div>
           <div data-testid="fade-up" class="ui-enter-fade-up rounded-container border border-(--border) bg-(--card) p-4" animate.leave="ui-leave-fade">ui-enter-fade-up</div>

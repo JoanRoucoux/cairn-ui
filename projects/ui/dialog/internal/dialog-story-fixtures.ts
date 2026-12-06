@@ -10,7 +10,7 @@ export const field = (label: string): string => `
   </label>`;
 
 export const result = (index: number): string => `
-  <button type="button" class="flex w-full items-center justify-between rounded-control px-3 py-2 text-left hover:bg-(--glow)">
+  <button type="button" class="cursor-pointer flex w-full items-center justify-between rounded-control px-3 py-2 text-left hover:bg-(--glow)">
     <span class="text-body font-medium">Result ${index}</span>
     <span class="text-caption text-(--muted-foreground)">test price</span>
   </button>`;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1
+
+### Fixed
+
+- `uiMenuItem` and the `ui-donut` legend rows show the pointer cursor on hover, like every other clickable element of the library.
+
 ## 0.14.0
 
 ### Added

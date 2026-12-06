@@ -191,7 +191,7 @@ export const Narrow: Story = {
                   <td uiTd numeric secondary>{{ row.average }}</td>
                   <td uiTd numeric secondary>
                     @if (row.noValue) {
-                      <button uiRowAction type="button" class="h-8 rounded-control bg-(--card) px-2.5 text-label font-medium whitespace-nowrap shadow-[inset_0_0_0_1px_var(--border)] hover:bg-(--glow)">Enter a price</button>
+                      <button uiRowAction type="button" class="cursor-pointer h-8 rounded-control bg-(--card) px-2.5 text-label font-medium whitespace-nowrap shadow-[inset_0_0_0_1px_var(--border)] hover:bg-(--glow)">Enter a price</button>
                     } @else {
                       {{ row.price }}
                       @if (row.stale) {
@@ -202,7 +202,7 @@ export const Narrow: Story = {
                   <td uiTd numeric class="font-medium" [class.text-(--subtle-foreground)]="row.noValue">
                     {{ row.value }}
                     @if (row.noValue) {
-                      <button uiRowAction type="button" class="mt-1 h-8 rounded-control bg-(--card) px-2.5 text-label font-medium whitespace-nowrap shadow-[inset_0_0_0_1px_var(--border)] hover:bg-(--glow) lg:hidden">Enter a price</button>
+                      <button uiRowAction type="button" class="cursor-pointer mt-1 h-8 rounded-control bg-(--card) px-2.5 text-label font-medium whitespace-nowrap shadow-[inset_0_0_0_1px_var(--border)] hover:bg-(--glow) lg:hidden">Enter a price</button>
                     }
                   </td>
                   <td uiTd numeric ${SIGN}>

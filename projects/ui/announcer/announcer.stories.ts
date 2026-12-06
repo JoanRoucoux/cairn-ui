@@ -6,7 +6,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { UiAnnouncer } from './announcer';
 
 const BUTTON_CLASSES =
-  'm-4 rounded-control bg-(--primary) px-4 py-2 text-(--primary-foreground) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring)';
+  'cursor-pointer m-4 rounded-control bg-(--primary) px-4 py-2 text-(--primary-foreground) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring)';
 
 @Component({
   selector: 'ui-story-announce-host',
