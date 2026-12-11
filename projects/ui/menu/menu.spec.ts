@@ -76,7 +76,13 @@ describe('UiMenu', () => {
       componentProperties: { edited: vi.fn() },
     });
 
-    expect(container.querySelector('ui-menu')).toHaveClass('duration-(--duration-fast)', 'not-open:duration-[120ms]');
+    const menu = container.querySelector('ui-menu') as HTMLElement;
+    const panel = menu.querySelector('[data-menu-panel]') as HTMLElement;
+
+    expect(menu).toHaveClass('duration-(--duration-fast)', 'not-open:duration-[120ms]');
+    expect(menu.className).not.toMatch(/glass-thick|bg-\(--elevated\)/);
+    expect(panel).toHaveClass('glass-thick', 'rounded-container', 'p-1');
+    expect(panel.className).not.toMatch(/transition|opacity|scale/);
   });
 
   it('paints a destructive item in the negative color', async () => {
@@ -239,11 +245,15 @@ describe('UiMenu', () => {
         'max-lg:inset-x-4',
         'max-lg:top-auto',
         'max-lg:bottom-[calc(76px+env(safe-area-inset-bottom))]',
-        'max-lg:p-1.5',
-        'max-lg:bg-(--card)',
         'max-lg:backdrop:bg-[rgb(0_0_0/0.36)]',
         'max-lg:translate-y-4',
         'max-lg:open:translate-y-0',
+      );
+      expect(menu.className).not.toMatch(/glass-thick|max-lg:bg-\(--card\)/);
+      expect(menu.querySelector('[data-menu-panel]')).toHaveClass(
+        'glass-thick',
+        'max-lg:rounded-sheet',
+        'max-lg:p-1.5',
       );
     });
 

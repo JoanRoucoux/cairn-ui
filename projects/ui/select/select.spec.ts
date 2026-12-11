@@ -78,7 +78,7 @@ describe('UiSelect', () => {
     const select = screen.getByRole('combobox', { name: 'Wrapper' });
 
     expect(select).toHaveClass('pointer-fine:supports-[appearance:base-select]:[appearance:base-select]');
-    expect(select).toHaveClass('[&::picker(select)]:bg-(--card)');
+    expect(select).toHaveClass('[&::picker(select)]:glass-thick');
   });
 
   it('resolves UI_CONTROL to itself', async () => {

@@ -107,7 +107,31 @@ describe('UiDialog', () => {
   it('carries the sheet classes for small screens', async () => {
     const { container } = await renderDialog();
 
-    expect(container.querySelector('dialog')).toHaveClass('max-lg:mb-0', 'max-lg:max-w-none', 'max-lg:rounded-b-none');
+    expect(container.querySelector('dialog')).toHaveClass(
+      'max-lg:mb-2',
+      'max-lg:max-w-none',
+      'max-lg:w-[calc(100%-1rem)]',
+    );
+  });
+
+  it('draws the thick glass on an inner panel, not on the animated dialog', async () => {
+    const { container } = await renderDialog();
+
+    const dialog = container.querySelector('dialog') as HTMLElement;
+    const panel = container.querySelector('[data-dialog-panel]') as HTMLElement;
+
+    expect(panel.parentElement).toBe(dialog);
+    expect(panel).toHaveClass('glass-thick', 'lg:rounded-dialog', 'max-lg:rounded-sheet', 'overflow-hidden');
+    expect(dialog).not.toHaveClass('glass-thick');
+    expect(dialog.className).not.toContain('shadow-');
+    expect(dialog.className).not.toContain('bg-(--card)');
+    expect(panel.className).not.toMatch(/transition|opacity|scale/);
+  });
+
+  it('keeps the veil classes', async () => {
+    const { container } = await renderDialog();
+
+    expect(container.querySelector('dialog')).toHaveClass('backdrop:bg-black/[0.36]');
   });
 
   it('shows a drag handle only under lg', async () => {

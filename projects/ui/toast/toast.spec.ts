@@ -42,7 +42,7 @@ describe('UiToaster', () => {
       'bg-(--primary)',
       'text-(--primary-foreground)',
       'min-h-11',
-      'rounded-container',
+      'rounded-pill',
       'text-label',
       'font-medium',
       'shadow-[0_8px_24px_rgb(0_0_0/0.16)]',

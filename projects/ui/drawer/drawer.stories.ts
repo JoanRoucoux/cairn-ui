@@ -160,12 +160,13 @@ export const Opens: Story = {
     const drawer = await openDrawer(canvasElement);
     const box = drawer.getBoundingClientRect();
     const style = getComputedStyle(drawer);
+    const panelStyle = getComputedStyle(drawer.querySelector('[data-drawer-panel]') as HTMLElement);
 
     await expect(box.width).toBe(440);
     await expect(box.right).toBe(document.documentElement.getBoundingClientRect().width);
     await expect(box.top).toBe(0);
     await expect(box.height).toBe(window.innerHeight);
-    await expect(style.paddingLeft).toBe('24px');
+    await expect(panelStyle.paddingLeft).toBe('24px');
     await expect(style.transitionProperty).toBe('opacity, transform, overlay, display');
     await expect(style.transitionDuration).toBe('0.26s, 0.26s, 0.26s, 0.26s');
     await expect(getComputedStyle(drawer, '::backdrop').backgroundColor).toBe('oklab(0 0 0 / 0.36)');
@@ -251,16 +252,17 @@ export const ScrollsAlone: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const drawer = await canvas.findByRole('dialog', { name: 'Northwind World' });
-    const style = getComputedStyle(drawer);
+    const panel = drawer.querySelector('[data-drawer-panel]') as HTMLElement;
+    const style = getComputedStyle(panel);
     const pageScroll = window.scrollY;
 
     await expect(style.overflowY).toBe('auto');
     await expect(style.overscrollBehaviorY).toBe('contain');
-    await expect(drawer.scrollHeight).toBeGreaterThan(drawer.clientHeight);
+    await expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
 
-    drawer.scrollTop = drawer.scrollHeight;
+    panel.scrollTop = panel.scrollHeight;
 
-    await waitFor(() => expect(drawer.scrollTop).toBeGreaterThan(0));
+    await waitFor(() => expect(panel.scrollTop).toBeGreaterThan(0));
     await expect(window.scrollY).toBe(pageScroll);
     await expect(drawer.getBoundingClientRect().height).toBe(window.innerHeight);
   },
