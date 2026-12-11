@@ -12,13 +12,13 @@ describe('UiActionBar', () => {
     expect(screen.getByRole('button', { name: 'Buy' })).toBeInTheDocument();
   });
 
-  it('is fixed above the tab bar and its safe area', async () => {
+  it('floats 8px above the tab bar pill, on the same 26px insets', async () => {
     const { container } = await render(template, { imports: [UiActionBar] });
 
     expect(container.querySelector('ui-action-bar')).toHaveClass(
       'fixed',
-      'bottom-[var(--tab-bar-height,calc(52px+env(safe-area-inset-bottom)))]',
-      'inset-x-0',
+      'bottom-[calc(var(--tab-bar-height,calc(86px+env(safe-area-inset-bottom)))+8px)]',
+      'inset-x-[26px]',
     );
   });
 
@@ -28,22 +28,19 @@ describe('UiActionBar', () => {
     expect(container.querySelector('ui-action-bar')).toHaveClass('grid', 'grid-flow-col', 'auto-cols-fr', 'gap-2');
   });
 
-  it('draws a hairline above, on the page background, with the gutter and 12px of padding', async () => {
+  it('is a regular glass pill with 8px of padding', async () => {
     const { container } = await render(template, { imports: [UiActionBar] });
 
-    expect(container.querySelector('ui-action-bar')).toHaveClass(
-      'bg-(--background)',
-      'px-(--gutter)',
-      'py-3',
-      'shadow-[0_-1px_0_var(--hairline)]',
-    );
+    const bar = container.querySelector('ui-action-bar');
+    expect(bar).toHaveClass('glass-regular', 'rounded-pill', 'p-2', 'forced-colors:border');
+    expect(bar).not.toHaveClass('bg-(--background)');
   });
 
   it('publishes its height on the root for the toaster, and removes it when it leaves', async () => {
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(73);
     const { fixture } = await render(template, { imports: [UiActionBar] });
 
-    expect(document.documentElement.style.getPropertyValue('--action-bar-height')).toBe('73px');
+    expect(document.documentElement.style.getPropertyValue('--action-bar-height')).toBe('81px');
 
     fixture.destroy();
 

@@ -6,20 +6,27 @@ import { UiTab, UiTabBar } from './tab-bar';
 const ICON = (path: string): string =>
   `<svg tabIcon width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
 
+const PHONE = {
+  globals: { viewport: { value: '390x600', isRotated: false } },
+  parameters: {
+    viewport: { options: { '390x600': { name: '390 x 600', styles: { width: '390px', height: '600px' } } } },
+  },
+};
+
 const meta: Meta = {
   title: 'Data display/Tab bar',
   decorators: [moduleMetadata({ imports: [UiTab, UiTabBar] })],
   parameters: {
     docs: {
       description: {
-        component: `Bottom navigation bar shown below \`64rem\`: 52px of tabs plus \`env(safe-area-inset-bottom)\`,
-never a fixed 34px, so it sits above the home indicator on every device. \`ui-nav-item\` is its
-sidebar counterpart on the desktop layout.
+        component: `Bottom navigation bar shown below \`64rem\`: a 62px regular glass pill, fixed 26px from each side and
+24px above \`env(safe-area-inset-bottom)\`, over a scroll edge fade to the ambient base. The active tab
+sits on a glass fill pill. \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
 
-The component only lays out its tabs; the app positions the bar itself (\`fixed\` or \`sticky\`) and
-pads the page content by the same height so nothing hides behind it. While it is on the page the bar
-publishes that height as \`--tab-bar-height\` on the root element, so the app pads with
-\`pb-(--tab-bar-height)\` instead of restating 52px; \`ui-action-bar\` and \`ui-toaster\` sit above it.
+The bar positions itself and the app pads the page content by the height it occupies so nothing hides
+behind it. While it is on the page the bar publishes that height (86px plus the safe area) as
+\`--tab-bar-height\` on the root element, so the app pads with \`pb-(--tab-bar-height)\` instead of
+restating it; \`ui-action-bar\` and \`ui-toaster\` sit above it.
 
 #### When to use
 
@@ -42,7 +49,7 @@ publishes that height as \`--tab-bar-height\` on the root element, so the app pa
   },
   render: () => ({
     template: `
-      <div class="w-[390px] overflow-hidden rounded-[12px] pb-3 shadow-[0_-1px_0_var(--hairline),0_0_0_1px_var(--border)]"><nav ui-tab-bar>
+      <div class="relative h-[140px] w-[390px] overflow-hidden rounded-[12px] shadow-[0_0_0_1px_var(--border)]" style="transform: translateZ(0)"><nav ui-tab-bar>
         <a ui-tab active href="#">
           ${ICON('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>')}
           Portfolio
@@ -69,13 +76,28 @@ type Story = StoryObj;
 
 export const Default: Story = {};
 
+export const FloatsAboveThePhoneEdge: Story = {
+  tags: ['!dev', '!autodocs'],
+  name: 'Floats inside the phone edges',
+  ...PHONE,
+  render: () => ({
+    template: `<nav ui-tab-bar><a ui-tab active href="#">Portfolio</a><a ui-tab href="#">Holdings</a></nav>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const rect = canvasElement.querySelector('nav')!.getBoundingClientRect();
+
+    await expect(window.innerWidth - rect.width).toBeGreaterThanOrEqual(52);
+    await expect(window.innerHeight - rect.bottom).toBeGreaterThanOrEqual(24);
+  },
+};
+
 export const ActiveChangeIsImmediate: Story = {
   tags: ['!dev', '!autodocs'],
   name: 'Switching the active tab is immediate',
   render: () => ({
     props: { current: 'portfolio' },
     template: `
-      <div class="w-[390px]"><nav ui-tab-bar>
+      <div class="relative h-24 w-[390px]" style="transform: translateZ(0)"><nav ui-tab-bar>
         <a ui-tab href="#" [active]="current === 'portfolio'">Portfolio</a>
         <a ui-tab href="#" [active]="current === 'holdings'">Holdings</a>
       </nav></div>

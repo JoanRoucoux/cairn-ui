@@ -3,10 +3,12 @@ import { Component, DestroyRef, ElementRef, afterNextRender, inject } from '@ang
 
 const HEIGHT_PROPERTY = '--action-bar-height';
 
+const GAP = 8;
+
 /**
  * Bar of actions fixed above the tab bar on a phone, hidden from `64rem`, where the same actions
  * live in the page itself. Its children share the width equally. While it is on the page it
- * publishes its height as `--action-bar-height` on the root element, which `ui-toaster` clears. Below `64rem`, `theme.css` adds it to the root's `scroll-padding-bottom`, which assumes the app renders `ui-tab-bar` too.
+ * publishes the space it takes above the tab bar (its height plus the 8px gap) as `--action-bar-height` on the root element, which `ui-toaster` clears. Below `64rem`, `theme.css` adds it to the root's `scroll-padding-bottom`, which assumes the app renders `ui-tab-bar` too.
  *
  * @example
  * <ui-action-bar>
@@ -19,7 +21,7 @@ const HEIGHT_PROPERTY = '--action-bar-height';
   template: '<ng-content />',
   host: {
     class:
-      'fixed inset-x-0 bottom-[var(--tab-bar-height,calc(52px+env(safe-area-inset-bottom)))] z-40 grid grid-flow-col auto-cols-fr gap-2 bg-(--background) px-(--gutter) py-3 shadow-[0_-1px_0_var(--hairline)] forced-colors:border-t lg:hidden',
+      'fixed inset-x-[26px] bottom-[calc(var(--tab-bar-height,calc(86px+env(safe-area-inset-bottom)))+8px)] z-40 grid grid-flow-col auto-cols-fr gap-2 glass-regular rounded-pill p-2 forced-colors:border lg:hidden',
   },
 })
 export class UiActionBar {
@@ -27,7 +29,8 @@ export class UiActionBar {
     const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const root = inject(DOCUMENT).documentElement;
     const destroyRef = inject(DestroyRef);
-    const publish = (): void => root.style.setProperty(HEIGHT_PROPERTY, `${host.offsetHeight}px`);
+    const publish = (): void =>
+      root.style.setProperty(HEIGHT_PROPERTY, `${host.offsetHeight > 0 ? host.offsetHeight + GAP : 0}px`);
 
     afterNextRender(() => {
       publish();

@@ -3,18 +3,21 @@ import { Component, DestroyRef, booleanAttribute, computed, inject, input } from
 
 const HEIGHT_PROPERTY = '--tab-bar-height';
 
-const HEIGHT = 'calc(52px + env(safe-area-inset-bottom))';
+const HEIGHT = 'calc(86px + env(safe-area-inset-bottom))';
 
 const TAB_CLASSES =
   'flex h-[52px] flex-col items-center justify-center gap-[3px] touch-manipulation select-none transition-transform duration-(--duration-press) ease-out active:scale-(--press-scale) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring)';
 
+const FADE_CLASSES =
+  'pointer-events-none absolute bottom-[calc(-24px-env(safe-area-inset-bottom))] -left-[26px] -z-10 h-[150px] w-[calc(100%+52px)] bg-[linear-gradient(to_top,var(--ambient-base),transparent)] [mask-image:linear-gradient(to_top,black_calc(24px+env(safe-area-inset-bottom)),transparent_calc(24px+env(safe-area-inset-bottom)),transparent_calc(86px+env(safe-area-inset-bottom)),black_calc(86px+env(safe-area-inset-bottom)))]';
+
 const INACTIVE_TAB_CLASSES = 'font-medium text-(--muted-foreground)';
 
 const ACTIVE_TAB_CLASSES =
-  'font-semibold text-(--foreground) forced-colors:forced-color-adjust-none forced-colors:text-[color:Highlight] forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4';
+  'glass-fill rounded-pill font-semibold text-(--foreground) forced-colors:forced-color-adjust-none forced-colors:text-[color:Highlight] forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4';
 
 /**
- * Bottom navigation bar for phones. While it is on the page it publishes its height as
+ * Bottom navigation bar for phones, a 62px glass pill floating 24px above the safe area on 26px side insets, over a scroll edge fade. While it is on the page it publishes its height as
  * `--tab-bar-height` on the root element, which `ui-action-bar` and `ui-toaster` sit above: use it
  * for anything else that must clear the bar. Name the `nav` with an `aria-label`. `theme.css` turns the height into the root's `scroll-padding-bottom` below `64rem`.
  *
@@ -25,13 +28,15 @@ const ACTIVE_TAB_CLASSES =
  */
 @Component({
   selector: 'nav[ui-tab-bar]',
-  template: '<ng-content />',
+  template: '<span aria-hidden="true" data-tab-bar-fade [class]="fadeClasses"></span><ng-content />',
   host: {
     class:
-      'grid grid-flow-col auto-cols-fr items-stretch bg-(--background)/90 backdrop-blur [@media(prefers-reduced-transparency:reduce)]:bg-(--background) shadow-[inset_0_1px_0_var(--hairline)] forced-colors:border-t pb-[env(safe-area-inset-bottom)]',
+      'fixed inset-x-[26px] bottom-[calc(24px+env(safe-area-inset-bottom))] z-40 grid h-[62px] grid-flow-col auto-cols-fr items-stretch glass-regular rounded-pill p-[5px] forced-colors:border',
   },
 })
 export class UiTabBar {
+  protected readonly fadeClasses = FADE_CLASSES;
+
   constructor() {
     const root = inject(DOCUMENT).documentElement;
 

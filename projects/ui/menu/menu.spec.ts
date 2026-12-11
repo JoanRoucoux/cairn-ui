@@ -244,7 +244,7 @@ describe('UiMenu', () => {
         'max-lg:fixed',
         'max-lg:inset-x-4',
         'max-lg:top-auto',
-        'max-lg:bottom-[calc(76px+env(safe-area-inset-bottom))]',
+        'max-lg:bottom-[calc(var(--tab-bar-height,calc(86px+env(safe-area-inset-bottom)))+8px)]',
         'max-lg:backdrop:bg-[rgb(0_0_0/0.36)]',
         'max-lg:translate-y-4',
         'max-lg:open:translate-y-0',

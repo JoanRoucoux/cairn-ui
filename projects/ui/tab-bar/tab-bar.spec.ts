@@ -9,11 +9,45 @@ describe('UiTabBar', () => {
       <a ui-tab href="/holdings"><svg tabIcon></svg>Holdings</a>
     </nav>`;
 
-  it('carries the safe-area padding and a 52px row', async () => {
+  it('floats as a 62px regular glass pill on 26px insets, 24px above the safe area', async () => {
     await render(template, { imports: [UiTabBar, UiTab] });
 
-    expect(screen.getByRole('navigation')).toHaveClass('pb-[env(safe-area-inset-bottom)]');
+    const nav = screen.getByRole('navigation');
+    expect(nav).toHaveClass(
+      'fixed',
+      'glass-regular',
+      'rounded-pill',
+      'inset-x-[26px]',
+      'bottom-[calc(24px+env(safe-area-inset-bottom))]',
+      'h-[62px]',
+      'p-[5px]',
+      'forced-colors:border',
+    );
+    expect(nav.className).not.toContain('bg-(--background)/90');
     expect(screen.getByRole('link', { name: 'Portfolio' })).toHaveClass('h-[52px]');
+  });
+
+  it('renders a scroll edge fade behind the pill that fades to the ambient base', async () => {
+    const { container } = await render(template, { imports: [UiTabBar, UiTab] });
+
+    const fade = container.querySelector('[data-tab-bar-fade]');
+    expect(fade).toHaveAttribute('aria-hidden', 'true');
+    expect(fade).toHaveClass(
+      'absolute',
+      '-z-10',
+      'h-[150px]',
+      'pointer-events-none',
+      'bg-[linear-gradient(to_top,var(--ambient-base),transparent)]',
+    );
+    expect(container.querySelector('nav')?.firstElementChild).toBe(fade);
+  });
+
+  it('gives the active tab a glass fill pill and keeps its forced colors indicator', async () => {
+    await render(template, { imports: [UiTabBar, UiTab] });
+
+    const active = screen.getByRole('link', { name: 'Portfolio' });
+    expect(active).toHaveClass('glass-fill', 'rounded-pill', 'forced-colors:text-[color:Highlight]');
+    expect(screen.getByRole('link', { name: 'Holdings' })).not.toHaveClass('glass-fill');
   });
 
   it('scales a tab on press at the press duration', async () => {
@@ -65,7 +99,7 @@ describe('UiTabBar', () => {
     const { fixture } = await render(template, { imports: [UiTabBar, UiTab] });
     const root = document.documentElement;
 
-    expect(root.style.getPropertyValue('--tab-bar-height')).toBe('calc(52px + env(safe-area-inset-bottom))');
+    expect(root.style.getPropertyValue('--tab-bar-height')).toBe('calc(86px + env(safe-area-inset-bottom))');
 
     fixture.destroy();
     expect(root.style.getPropertyValue('--tab-bar-height')).toBe('');
