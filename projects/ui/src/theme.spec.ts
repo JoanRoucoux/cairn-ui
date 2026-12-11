@@ -54,7 +54,10 @@ describe('theme utilities', () => {
         expect(block, condition).not.toBe('');
         expect(block, condition).toContain(`var(${twin})`);
         expect(block, condition).toContain('border-color: var(--border)');
-        if (blurs) expect(block, condition).toContain('backdrop-filter: none');
+        if (blurs) {
+          expect(block, condition).toContain('backdrop-filter: none');
+          expect(block, condition).toContain('-webkit-backdrop-filter: none');
+        }
       }
     },
   );
