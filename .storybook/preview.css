@@ -3,10 +3,14 @@
 @import '../projects/ui/styles/theme.css';
 @import '../projects/ui/styles/motion.css';
 
+html {
+  background-color: var(--ambient-base);
+}
+
 body {
+  @apply bg-ambient;
   margin: 0;
   font-family: var(--font-sans);
   color: var(--foreground);
-  background-color: var(--background);
   -webkit-font-smoothing: antialiased;
 }
