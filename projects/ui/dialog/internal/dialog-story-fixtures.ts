@@ -20,8 +20,13 @@ export const sheetStaysFixed: StoryObj['play'] = async ({ canvasElement }) => {
   const dialog = canvas.getByRole('dialog', { name: 'Add a holding' });
   const footer = dialog.querySelector('[data-dialog-footer]') as HTMLElement;
 
-  await waitFor(() => expect(Math.round(dialog.getBoundingClientRect().height)).toBe(window.innerHeight - 58));
-  await waitFor(() => expect(Math.round(footer.getBoundingClientRect().bottom)).toBe(window.innerHeight));
+  await waitFor(() => expect(Math.round(dialog.getBoundingClientRect().height)).toBe(window.innerHeight - 66));
+  await waitFor(() => expect(Math.round(dialog.getBoundingClientRect().bottom)).toBe(window.innerHeight - 8));
+  await waitFor(() =>
+    expect(
+      Math.round(dialog.getBoundingClientRect().bottom - footer.getBoundingClientRect().bottom),
+    ).toBeLessThanOrEqual(1),
+  );
 };
 
 export const desktopCentered: StoryObj['play'] = async ({ canvasElement }) => {

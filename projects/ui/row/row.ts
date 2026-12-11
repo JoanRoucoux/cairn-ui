@@ -159,7 +159,7 @@ export class UiListRow {
 
   protected readonly classes = computed(() =>
     this.ruled()
-      ? 'flex min-h-18 items-center gap-3 py-1.5 lg:min-h-17 shadow-[inset_0_-1px_0_var(--hairline)] forced-colors:border-b'
+      ? 'flex min-h-18 items-center gap-3 py-1.5 lg:min-h-17 shadow-[inset_0_-1px_0_var(--glass-fill)] [@media(prefers-contrast:more)]:shadow-[inset_0_-1px_0_var(--border)] forced-colors:border-b'
       : 'flex min-h-18 items-center gap-3 py-1.5 lg:min-h-17',
   );
 }
@@ -175,7 +175,10 @@ export class UiListRow {
  */
 @Directive({
   selector: '[uiRowGroup]',
-  host: { class: 'flex flex-col pt-1 shadow-[inset_0_1px_0_var(--hairline)] forced-colors:border-t' },
+  host: {
+    class:
+      'flex flex-col pt-1 shadow-[inset_0_1px_0_var(--glass-fill)] [@media(prefers-contrast:more)]:shadow-[inset_0_1px_0_var(--border)] forced-colors:border-t',
+  },
 })
 export class UiRowGroup {}
 

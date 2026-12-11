@@ -48,10 +48,10 @@ describe('UiMeter', () => {
     expect(screen.getByTestId('meter-fill')).toHaveClass(expectedClass);
   });
 
-  it('draws a 6px pill bar on the muted track, like the board', async () => {
+  it('draws a 6px pill bar on the glass fill track, like the board', async () => {
     await renderMeter();
 
-    expect(screen.getByRole('meter')).toHaveClass('h-1.5', 'rounded-pill', 'bg-(--muted)');
+    expect(screen.getByRole('meter')).toHaveClass('h-1.5', 'rounded-pill', 'glass-fill');
     expect(screen.getByTestId('meter-fill')).toHaveClass('rounded-pill');
   });
 

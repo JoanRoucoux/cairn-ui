@@ -34,7 +34,7 @@ const nextId = (() => {
   },
   template: `
     <dialog
-      class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-(--drawer-width) max-w-full [scrollbar-width:none] flex-col gap-6 overflow-y-auto overscroll-contain bg-(--card) p-6 text-(--foreground) shadow-[-1px_0_0_var(--border),-24px_0_48px_rgb(0_0_0/0.12)] outline-none backdrop:bg-black/[0.36] open:flex forced-colors:border"
+      class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-(--drawer-width) max-w-full bg-transparent p-0 text-(--foreground) outline-none backdrop:bg-black/[0.36] open:flex"
       [attr.aria-busy]="busy() || null"
       [attr.aria-describedby]="describedBy()"
       [attr.aria-label]="ariaLabel()"
@@ -43,40 +43,45 @@ const nextId = (() => {
       (cancel)="modal.onCancel($event)"
       (close)="modal.onNativeClose()"
     >
-      @if (heading()) {
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex min-w-0 flex-col gap-0.5">
-            <h2 class="text-title font-semibold text-pretty" [id]="headingId">{{ heading() }}</h2>
+      <div
+        class="glass-thick flex h-full [scrollbar-width:none] flex-col gap-6 overflow-y-auto overscroll-contain p-6 forced-colors:border"
+        data-drawer-panel
+      >
+        @if (heading()) {
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <h2 class="text-title font-semibold text-pretty" [id]="headingId">{{ heading() }}</h2>
 
-            @if (description()) {
-              <p class="text-label text-(--muted-foreground)" [id]="descriptionId">{{ description() }}</p>
+              @if (description()) {
+                <p class="text-label text-(--muted-foreground)" [id]="descriptionId">{{ description() }}</p>
+              }
+            </div>
+
+            @if (closeLabel()) {
+              <button
+                class="rounded-control -mt-1 -mr-2 grid size-9 flex-none cursor-pointer place-items-center text-(--muted-foreground) transition-[scale] duration-(--duration-press) ease-out hover:bg-(--glow) hover:text-(--foreground) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring) active:scale-(--press-scale) disabled:pointer-events-none disabled:opacity-40"
+                type="button"
+                [attr.aria-label]="closeLabel()"
+                [disabled]="busy()"
+                (click)="modal.close('cross')"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="block size-5 fill-none stroke-current stroke-[1.75]"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
             }
           </div>
+        }
 
-          @if (closeLabel()) {
-            <button
-              class="rounded-control -mt-1 -mr-2 grid size-9 flex-none cursor-pointer place-items-center text-(--muted-foreground) transition-[scale] duration-(--duration-press) ease-out hover:bg-(--glow) hover:text-(--foreground) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring) active:scale-(--press-scale) disabled:pointer-events-none disabled:opacity-40"
-              type="button"
-              [attr.aria-label]="closeLabel()"
-              [disabled]="busy()"
-              (click)="modal.close('cross')"
-            >
-              <svg
-                aria-hidden="true"
-                class="block size-5 fill-none stroke-current stroke-[1.75]"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                viewBox="0 0 24 24"
-              >
-                <path d="M18 6 6 18" />
-                <path d="m6 6 12 12" />
-              </svg>
-            </button>
-          }
-        </div>
-      }
-
-      <ng-content />
+        <ng-content />
+      </div>
     </dialog>
   `,
   styles: DRAWER_STYLES,

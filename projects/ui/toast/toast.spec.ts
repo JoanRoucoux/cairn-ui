@@ -42,7 +42,7 @@ describe('UiToaster', () => {
       'bg-(--primary)',
       'text-(--primary-foreground)',
       'min-h-11',
-      'rounded-container',
+      'rounded-pill',
       'text-label',
       'font-medium',
       'shadow-[0_8px_24px_rgb(0_0_0/0.16)]',
@@ -59,7 +59,7 @@ describe('UiToaster', () => {
 
     expect(screen.getByRole('status')).toHaveClass(
       'fixed',
-      'bottom-[calc(var(--tab-bar-height,calc(52px+env(safe-area-inset-bottom)))+var(--action-bar-height,0px)+8px)]',
+      'bottom-[calc(var(--tab-bar-height,calc(86px+env(safe-area-inset-bottom)))+var(--action-bar-height,0px)+8px)]',
       'lg:left-[var(--sidebar-width,0px)]',
       'lg:bottom-6',
     );

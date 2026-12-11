@@ -44,6 +44,18 @@ describe('UiDrawer', () => {
     expect(screen.getByRole('dialog')).toHaveClass('outline-none');
   });
 
+  it('draws the thick glass on an inner panel, not on the animated dialog', async () => {
+    await render(`<ui-drawer heading="Northwind World" open><p>Body</p></ui-drawer>`, { imports: [UiDrawer] });
+
+    const drawer = screen.getByRole('dialog');
+    const panel = drawer.querySelector('[data-drawer-panel]') as HTMLElement;
+
+    expect(panel.parentElement).toBe(drawer);
+    expect(panel).toHaveClass('glass-thick');
+    expect(drawer).not.toHaveClass('glass-thick');
+    expect(drawer.className).not.toContain('bg-(--card)');
+  });
+
   it('draws the 36px cross beside the title only when closeLabel is set', async () => {
     const { rerender } = await render(
       `<ui-drawer heading="Northwind World" [closeLabel]="closeLabel" open><p>Body</p></ui-drawer>`,
@@ -122,13 +134,14 @@ describe('UiDrawer', () => {
       'max-h-none',
       'w-(--drawer-width)',
       'max-w-full',
+      'backdrop:bg-black/[0.36]',
+    );
+    expect(drawer.querySelector('[data-drawer-panel]')).toHaveClass(
       'overflow-y-auto',
       'overscroll-contain',
       'p-6',
       'gap-6',
-      'bg-(--card)',
-      'shadow-[-1px_0_0_var(--border),-24px_0_48px_rgb(0_0_0/0.12)]',
-      'backdrop:bg-black/[0.36]',
+      'h-full',
     );
   });
 

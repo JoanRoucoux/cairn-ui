@@ -20,7 +20,8 @@ describe('UiSelect', () => {
 
     const select = screen.getByRole('combobox', { name: 'Wrapper' });
     expect(select).toHaveClass('shadow-[inset_0_0_0_1px_var(--control-border)]');
-    expect(select).not.toHaveClass('bg-(--elevated)');
+    expect(select).toHaveClass('glass-field');
+    expect(select).not.toHaveClass('bg-(--elevated)', 'bg-(--background)');
 
     await user.selectOptions(select, 'pea');
     expect(select).toHaveValue('pea');
@@ -78,7 +79,7 @@ describe('UiSelect', () => {
     const select = screen.getByRole('combobox', { name: 'Wrapper' });
 
     expect(select).toHaveClass('pointer-fine:supports-[appearance:base-select]:[appearance:base-select]');
-    expect(select).toHaveClass('[&::picker(select)]:bg-(--card)');
+    expect(select).toHaveClass('[&::picker(select)]:glass-thick');
   });
 
   it('resolves UI_CONTROL to itself', async () => {

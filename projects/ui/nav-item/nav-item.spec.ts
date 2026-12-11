@@ -15,13 +15,20 @@ describe('UiNavItem', () => {
     expect(screen.getByRole('link', { name: 'Portfolio' })).toHaveClass('h-10', 'rounded-control');
   });
 
-  it('marks the active destination current and on the soft background', async () => {
+  it('marks the active destination current, on a glass fill with inner light', async () => {
     await render('<a ui-nav-item active href="/">Portfolio</a>', { imports: [UiNavItem] });
 
     const item = screen.getByRole('link', { name: 'Portfolio' });
     expect(item).toHaveAttribute('aria-current', 'page');
-    expect(item).toHaveClass('bg-[image:linear-gradient(var(--soft),var(--soft))]', 'text-(--foreground)');
-    expect(item).not.toHaveClass('bg-(--soft)');
+    expect(item).toHaveClass(
+      'bg-[image:linear-gradient(var(--glass-fill),var(--glass-fill))]',
+      'shadow-[inset_0_1px_0_var(--glass-light)]',
+      'text-(--foreground)',
+      'forced-colors:bg-none!',
+    );
+    expect(item).not.toHaveClass('shadow-[inset_0_0_0_1px_var(--control-border)]');
+    expect(item).not.toHaveClass('glass-fill');
+    expect(item.className).not.toContain('linear-gradient(var(--soft)');
     expect(item).not.toHaveClass('text-(--muted-foreground)');
   });
 

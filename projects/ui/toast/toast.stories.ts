@@ -52,7 +52,7 @@ import { UiToasts } from './toasts';
         <button size="tall" type="button" ui-button>Buy</button>
       </ui-action-bar>
     }
-    <nav class="fixed inset-x-0 bottom-0 lg:hidden" ui-tab-bar>
+    <nav class="lg:hidden" ui-tab-bar>
       <a active href="#" ui-tab>Portfolio</a>
       <a href="#" ui-tab>Holdings</a>
       <a href="#" ui-tab>Allocation</a>
@@ -102,7 +102,7 @@ message replaces the current one in place, whichever kind. It is an inverted sur
 timer stops while the pointer is over it or focus is inside it. An error has an alert icon, no timer, and stays until
 its cross (labeled by the second argument, "Close" by default) is clicked.
 
-Below \`64rem\` it is centered 8px above \`ui-tab-bar\` (its \`--tab-bar-height\`, 52px plus the safe area), or 8px above
+Below \`64rem\` it is centered 8px above \`ui-tab-bar\` (its \`--tab-bar-height\`, 86px plus the safe area), or 8px above
 \`ui-action-bar\` when one is on the page (the bar publishes its height as \`--action-bar-height\`); from \`64rem\` it is
 centered 24px from the bottom between \`--sidebar-width\` (0 when the app does not set it) and the right edge. It enters
 with opacity and an 8px rise over \`--duration-base\`, and leaves with opacity over \`--duration-exit\`. Under

@@ -12,7 +12,6 @@ import {
 } from '@angular/core';
 
 import { UI_CONTROL, type UiControl, type UiControlError } from '@joanroucoux/cairn-ui/control';
-import { CONTROL_SURFACE_CLASSES, type ControlSurface } from '@joanroucoux/cairn-ui/input';
 
 export type ChoiceChipOption = {
   value: string;
@@ -25,7 +24,7 @@ const CHIP_CLASSES =
 const SELECTED_CLASSES =
   'forced-colors:focus-visible:outline-[color:CanvasText] bg-(--primary) text-(--primary-foreground) forced-colors:forced-color-adjust-none forced-colors:bg-[color:Highlight]! forced-colors:text-[color:HighlightText]!';
 
-const UNSELECTED_CLASSES = 'text-(--foreground) shadow-[inset_0_0_0_1px_var(--control-border)]';
+const UNSELECTED_CLASSES = 'glass-field text-(--foreground) shadow-[inset_0_0_0_1px_var(--control-border)]';
 
 const nextId = (() => {
   let count = 0;
@@ -88,7 +87,6 @@ export class UiChoiceChips implements UiControl {
   readonly label = input<string>();
   readonly ariaLabel = input<string>();
   readonly ariaLabelledby = input<string>();
-  readonly surface = input<ControlSurface>('background');
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly errors = input<readonly UiControlError[]>([]);
   readonly invalid = input(false, { transform: booleanAttribute });
@@ -103,12 +101,7 @@ export class UiChoiceChips implements UiControl {
   protected readonly labelledBy = computed(() => this.ariaLabelledby() ?? (this.label() ? this.labelId : null));
 
   protected chipClasses(optionValue: string): string {
-    const state =
-      optionValue === this.value()
-        ? SELECTED_CLASSES
-        : `${CONTROL_SURFACE_CLASSES[this.surface()]} ${UNSELECTED_CLASSES}`;
-
-    return `${CHIP_CLASSES} ${state}`;
+    return `${CHIP_CLASSES} ${optionValue === this.value() ? SELECTED_CLASSES : UNSELECTED_CLASSES}`;
   }
 
   protected tabIndexFor(optionValue: string): number {

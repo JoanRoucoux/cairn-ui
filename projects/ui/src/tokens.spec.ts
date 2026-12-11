@@ -68,57 +68,151 @@ const contrast = (a: Rgb, b: Rgb): number => {
   return (hi! + 0.05) / (lo! + 0.05);
 };
 
+const TEXT_TOKENS = [
+  '--foreground',
+  '--muted-foreground',
+  '--subtle-foreground',
+  '--positive',
+  '--negative',
+  '--stale',
+];
+
+const failuresBelow = (tokenNames: string[], min: number, surfaces: Map<string, Rgb>, scheme: Scheme): string[] =>
+  tokenNames.flatMap((token) => {
+    const color = parseColor(colorOf(token, scheme)).rgb;
+
+    return [...surfaces]
+      .map(([surface, rgb]) => ({ surface, ratio: contrast(color, rgb) }))
+      .filter(({ ratio }) => ratio < min)
+      .map(({ surface, ratio }) => `${token} on ${surface}: ${ratio.toFixed(2)}`);
+  });
+
+const opaqueGrounds = (scheme: Scheme): Map<string, Rgb> =>
+  new Map(['--background', '--card', '--elevated', '--muted'].map((g) => [g, parseColor(colorOf(g, scheme)).rgb]));
+
 describe('text contrast', () => {
-  const TEXT = ['--foreground', '--muted-foreground', '--subtle-foreground', '--positive', '--negative', '--stale'];
-  const GROUNDS = ['--background', '--card', '--elevated', '--muted'];
-
   it.each(['light', 'dark'] as const)('keeps every text token at 4.5:1 or more in %s', (scheme) => {
-    const failures: string[] = [];
+    const grounds = opaqueGrounds(scheme);
 
-    for (const text of TEXT) {
-      const foreground = parseColor(colorOf(text, scheme)).rgb;
-      const grounds = new Map<string, Rgb>(GROUNDS.map((g) => [g, parseColor(colorOf(g, scheme)).rgb]));
-
-      for (const base of ['--background', '--card']) {
-        grounds.set(`--soft over ${base}`, over(colorOf('--soft', scheme), grounds.get(base)!));
-      }
-
-      for (const [ground, rgb] of grounds) {
-        const ratio = contrast(foreground, rgb);
-
-        if (ratio < 4.5) {
-          failures.push(`${text} on ${ground}: ${ratio.toFixed(2)}`);
-        }
-      }
+    for (const base of ['--background', '--card']) {
+      grounds.set(`--soft over ${base}`, over(colorOf('--soft', scheme), grounds.get(base)!));
     }
 
-    expect(failures).toEqual([]);
+    expect(failuresBelow(TEXT_TOKENS, 4.5, grounds, scheme)).toEqual([]);
   });
 
   it.each(['light', 'dark'] as const)('keeps the secondary text distinct from the tertiary one in %s', (scheme) => {
     expect(colorOf('--muted-foreground', scheme)).not.toBe(colorOf('--subtle-foreground', scheme));
   });
-});
-
-describe('non-text contrast', () => {
-  const GROUNDS = ['--background', '--card', '--elevated', '--muted'];
 
   it.each(['light', 'dark'] as const)('keeps --control-border and --ring at 3:1 or more in %s', (scheme) => {
-    const failures: string[] = [];
+    expect(failuresBelow(['--control-border', '--ring'], 3, opaqueGrounds(scheme), scheme)).toEqual([]);
+  });
+});
 
-    for (const token of ['--control-border', '--ring']) {
-      const color = parseColor(colorOf(token, scheme)).rgb;
+const GLASS_COLOR_TOKENS = [
+  '--ambient-base',
+  ...[1, 2, 3, 4].map((n) => `--ambient-glow-${n}`),
+  '--glass-thin',
+  '--glass-regular',
+  '--glass-thick',
+  '--glass-sheen',
+  '--glass-rim-1',
+  '--glass-rim-2',
+  '--glass-rim-3',
+  '--glass-rim-4',
+  '--glass-light',
+  '--glass-fill',
+  '--glass-thumb',
+  '--glass-field',
+  '--glass-field-border',
+];
 
-      for (const ground of GROUNDS) {
-        const ratio = contrast(color, parseColor(colorOf(ground, scheme)).rgb);
+const glassSurfaces = (scheme: Scheme): Map<string, Rgb> => {
+  const base = parseColor(colorOf('--ambient-base', scheme)).rgb;
+  const grounds = new Map<string, Rgb>([['--ambient-base', base]]);
 
-        if (ratio < 3) {
-          failures.push(`${token} on ${ground}: ${ratio.toFixed(2)}`);
-        }
-      }
+  for (const n of [1, 2, 3, 4]) {
+    grounds.set(`--ambient-glow-${n}`, over(colorOf(`--ambient-glow-${n}`, scheme), base));
+  }
+
+  const surfaces = new Map<string, Rgb>(grounds);
+  const fill = colorOf('--glass-fill', scheme);
+  const soft = colorOf('--soft', scheme);
+
+  for (const [ground, rgb] of grounds) {
+    const thin = over(colorOf('--glass-thin', scheme), rgb);
+    const filled = over(fill, thin);
+
+    for (const material of ['--glass-regular', '--glass-thick']) {
+      surfaces.set(`${material} over ${ground}`, over(colorOf(material, scheme), rgb));
     }
 
-    expect(failures).toEqual([]);
+    surfaces.set(`--glass-thin over ${ground}`, thin);
+    surfaces.set(`--glass-fill over ${ground}`, over(fill, rgb));
+    surfaces.set(`--glass-fill over --glass-thin over ${ground}`, filled);
+    surfaces.set(`--soft over --glass-thin over ${ground}`, over(soft, thin));
+    surfaces.set(`--soft over --glass-fill over --glass-thin over ${ground}`, over(soft, filled));
+  }
+
+  return surfaces;
+};
+
+describe('glass contrast', () => {
+  it.each(['light', 'dark'] as const)(
+    'keeps every text token at 4.5:1 on the ground and every material over the worst ground in %s',
+    (scheme) => {
+      expect(failuresBelow(TEXT_TOKENS, 4.5, glassSurfaces(scheme), scheme)).toEqual([]);
+    },
+  );
+
+  it.each(['light', 'dark'] as const)(
+    'keeps --control-border and --ring at 3:1 on the ground and every material in %s',
+    (scheme) => {
+      const boundaries = new Map([...glassSurfaces(scheme)].filter(([name]) => !name.startsWith('--soft')));
+
+      expect(failuresBelow(['--control-border', '--ring'], 3, boundaries, scheme)).toEqual([]);
+    },
+  );
+
+  it('declares every glass and ambient token with a light and a dark value', () => {
+    for (const token of GLASS_COLOR_TOKENS) {
+      for (const scheme of ['light', 'dark'] as const) {
+        expect(parseColor(colorOf(token, scheme)).alpha).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('declares the blur, edge, shadow, composed ground and float radii', () => {
+    const values = parseDeclarations(tokens);
+
+    expect(values.get('--glass-blur-thin')).toBe('20px');
+    expect(values.get('--glass-blur-regular')).toBe('24px');
+    expect(values.get('--glass-blur-thick')).toBe('40px');
+    expect(values.get('--radius-control')).toBe('0.75rem');
+    expect(values.get('--radius-float')).toBe('1.25rem');
+    expect(values.get('--radius-dialog')).toBe('1.75rem');
+    expect(values.get('--radius-sheet')).toBe('2.375rem');
+
+    for (const token of [
+      '--ambient',
+      '--glass-edge',
+      '--glass-shadow-card',
+      '--glass-shadow-float',
+      '--glass-shadow-thick',
+    ]) {
+      expect(values.has(token)).toBe(true);
+    }
+  });
+
+  it('mirrors the float radii in theme.css', () => {
+    const themeValues = parseDeclarations(theme);
+    const tokenValues = parseDeclarations(tokens);
+
+    for (const token of ['--radius-control', '--radius-float', '--radius-dialog', '--radius-sheet']) {
+      expect(themeValues.get(token)).toBeDefined();
+      expect(themeValues.get(token)).toBe(tokenValues.get(token));
+    }
   });
 });
 

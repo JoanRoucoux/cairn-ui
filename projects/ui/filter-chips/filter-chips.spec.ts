@@ -28,14 +28,14 @@ describe('UiFilterChips', () => {
     expect(screen.getByRole('button', { name: /^Funds/ })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('draws the active chip in primary with its count, the others on the card surface', async () => {
+  it('draws the active chip in primary with its count, the others as glass fields', async () => {
     await render(template, { imports: [UiFilterChips], componentProperties: { options: classes, value: 'etf' } });
     const active = screen.getByRole('button', { name: /^ETF/ });
     const idle = screen.getByRole('button', { name: /^Funds/ });
 
     expect(active.querySelector('[data-chip]')).toHaveClass('bg-(--primary)', 'text-(--primary-foreground)');
     expect(active.querySelector('[data-count]')).toHaveClass('text-(--primary-foreground)');
-    expect(idle.querySelector('[data-chip]')).toHaveClass('bg-(--card)', 'text-(--foreground)');
+    expect(idle.querySelector('[data-chip]')).toHaveClass('glass-field', 'text-(--foreground)');
     expect(idle.querySelector('[data-count]')).toHaveClass('text-(--subtle-foreground)');
   });
 

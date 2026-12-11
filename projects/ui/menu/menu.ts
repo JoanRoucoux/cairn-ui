@@ -12,10 +12,14 @@ import {
 } from '@angular/core';
 
 const MENU_CLASSES =
-  'm-0 min-w-44 p-1 rounded-container forced-colors:border bg-(--elevated) shadow-[0_8px_24px_rgb(0_0_0/0.16),inset_0_0_0_1px_var(--border)] text-(--foreground) transition-[opacity,scale,overlay,display] transition-discrete duration-(--duration-fast) not-open:duration-[120ms] ease-out starting:open:opacity-0 starting:open:scale-(--enter-scale) opacity-0 scale-(--enter-scale) open:opacity-100 open:scale-100';
+  'm-0 min-w-44 overflow-visible border-0 bg-transparent p-0 text-(--foreground) transition-[opacity,scale,overlay,display] transition-discrete duration-(--duration-fast) not-open:duration-[120ms] ease-out starting:open:opacity-0 starting:open:scale-(--enter-scale) opacity-0 scale-(--enter-scale) open:opacity-100 open:scale-100';
 
 const SHEET_CLASSES =
-  'max-lg:fixed max-lg:inset-x-4 max-lg:top-auto max-lg:w-auto max-lg:bottom-[calc(76px+env(safe-area-inset-bottom))] max-lg:min-w-0 max-lg:p-1.5 max-lg:bg-(--card) max-lg:shadow-[0_12px_32px_rgb(0_0_0/0.2),inset_0_0_0_1px_var(--border)] max-lg:backdrop:bg-[rgb(0_0_0/0.36)] max-lg:transition-[opacity,translate,overlay,display] max-lg:scale-100 max-lg:translate-y-4 max-lg:open:translate-y-0 max-lg:starting:open:scale-100 max-lg:starting:open:translate-y-4 max-lg:motion-reduce:translate-y-0 max-lg:motion-reduce:starting:open:translate-y-0';
+  'max-lg:fixed max-lg:inset-x-4 max-lg:top-auto max-lg:w-auto max-lg:bottom-[calc(var(--tab-bar-height,calc(86px+env(safe-area-inset-bottom)))+8px)] max-lg:min-w-0 max-lg:backdrop:bg-[rgb(0_0_0/0.36)] max-lg:transition-[opacity,translate,overlay,display] max-lg:scale-100 max-lg:translate-y-4 max-lg:open:translate-y-0 max-lg:starting:open:scale-100 max-lg:starting:open:translate-y-4 max-lg:motion-reduce:translate-y-0 max-lg:motion-reduce:starting:open:translate-y-0';
+
+const PANEL_CLASSES = 'glass-thick rounded-container p-1 forced-colors:border';
+
+const SHEET_PANEL_CLASSES = 'max-lg:rounded-sheet max-lg:p-1.5';
 
 const SHEET_ITEM_CLASSES =
   'flex w-full cursor-pointer items-center gap-3 lg:pointer-fine:gap-2.5 min-h-12 lg:min-h-11 lg:pointer-fine:min-h-9 px-3 lg:pointer-fine:px-2.5 rounded-[calc(var(--radius-container)-6px)] lg:rounded-[calc(var(--radius-container)-4px)] text-body lg:pointer-fine:text-label text-left whitespace-nowrap hover:bg-(--glow) focus-visible:bg-(--glow) active:bg-(--soft) transition-[background-color] duration-(--duration-fast) ease-out focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring) [:where(&>svg)]:size-5 [:where(&>svg)]:flex-none lg:[:where(&>svg)]:size-[18px] lg:pointer-fine:[:where(&>svg)]:size-4';
@@ -95,12 +99,14 @@ export class UiMenuItem {
 @Component({
   selector: 'ui-menu',
   template: `
-    @if (sheet() && heading()) {
-      <div aria-hidden="true" class="text-label px-3 pt-2 pb-1.5 leading-[17px] text-(--muted-foreground) lg:hidden">
-        {{ heading() }}
-      </div>
-    }
-    <ng-content />
+    <div data-menu-panel [class]="panelClasses()">
+      @if (sheet() && heading()) {
+        <div aria-hidden="true" class="text-label px-3 pt-2 pb-1.5 leading-[17px] text-(--muted-foreground) lg:hidden">
+          {{ heading() }}
+        </div>
+      }
+      <ng-content />
+    </div>
   `,
   host: {
     role: 'menu',
@@ -128,6 +134,9 @@ export class UiMenu {
     const width = !this.hasWidth() ? '' : this.sheet() ? ' lg:w-(--ui-menu-width)' : ' w-(--ui-menu-width)';
     return `${MENU_CLASSES}${this.sheet() ? ` ${SHEET_CLASSES}` : ''}${width}`;
   });
+  protected readonly panelClasses = computed(() =>
+    this.sheet() ? `${PANEL_CLASSES} ${SHEET_PANEL_CLASSES}` : PANEL_CLASSES,
+  );
   protected readonly items = contentChildren(UiMenuItem);
 
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;

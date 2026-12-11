@@ -8,9 +8,9 @@ export type AlertVariant = (typeof ALERT_VARIANTS)[number];
 const BASE_CLASSES = 'flex items-start gap-2.5 text-left text-label';
 
 const VARIANT_CLASSES: Record<AlertVariant, string> = {
-  error: 'rounded-control bg-(--card) px-3.5 py-3 shadow-[inset_0_0_0_1px_var(--border)] forced-colors:border',
+  error: 'rounded-control glass-fill px-3.5 py-3 shadow-[inset_0_0_0_1px_var(--border)] forced-colors:border',
   warning: 'text-(--foreground)',
-  info: 'rounded-control bg-(--muted) p-3 text-(--foreground) forced-colors:border',
+  info: 'rounded-control glass-fill p-3 text-(--foreground) forced-colors:border',
 };
 
 const ROLES: Record<AlertVariant, string | null> = { error: 'alert', warning: null, info: 'note' };

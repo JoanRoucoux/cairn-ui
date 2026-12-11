@@ -20,19 +20,19 @@ const BASE_CLASSES = 'block';
 
 const VARIANT_CLASSES: Record<CardVariant, Record<CardSurface, string>> = {
   default: {
-    always: 'rounded-container bg-(--card) text-(--card-foreground) forced-colors:border',
-    lg: 'lg:rounded-container lg:bg-(--card) lg:text-(--card-foreground) lg:forced-colors:border',
-    'max-lg': 'max-lg:rounded-container max-lg:bg-(--card) max-lg:text-(--card-foreground) max-lg:forced-colors:border',
+    always: 'glass-thin rounded-container text-(--card-foreground)',
+    lg: 'lg:glass-thin lg:rounded-container lg:text-(--card-foreground)',
+    'max-lg': 'max-lg:glass-thin max-lg:rounded-container max-lg:text-(--card-foreground)',
   },
   elevated: {
-    always: 'rounded-container bg-(--elevated) text-(--foreground) forced-colors:border',
-    lg: 'lg:rounded-container lg:bg-(--elevated) lg:text-(--foreground) lg:forced-colors:border',
-    'max-lg': 'max-lg:rounded-container max-lg:bg-(--elevated) max-lg:text-(--foreground) max-lg:forced-colors:border',
+    always: 'glass-fill rounded-container text-(--foreground) forced-colors:border',
+    lg: 'lg:glass-fill lg:rounded-container lg:text-(--foreground) lg:forced-colors:border',
+    'max-lg': 'max-lg:glass-fill max-lg:rounded-container max-lg:text-(--foreground) max-lg:forced-colors:border',
   },
   inset: {
-    always: 'rounded-control bg-(--background) text-(--foreground) forced-colors:border',
-    lg: 'lg:rounded-control lg:bg-(--background) lg:text-(--foreground) lg:forced-colors:border',
-    'max-lg': 'max-lg:rounded-control max-lg:bg-(--background) max-lg:text-(--foreground) max-lg:forced-colors:border',
+    always: 'glass-fill rounded-control text-(--foreground) forced-colors:border',
+    lg: 'lg:glass-fill lg:rounded-control lg:text-(--foreground) lg:forced-colors:border',
+    'max-lg': 'max-lg:glass-fill max-lg:rounded-control max-lg:text-(--foreground) max-lg:forced-colors:border',
   },
 };
 
@@ -132,7 +132,7 @@ export class UiCard {
     return [
       BASE_CLASSES,
       VARIANT_CLASSES[variant][surface],
-      BORDER_CLASSES[border === 'auto' ? AUTO_BORDERS[variant] : border][surface],
+      variant === 'default' ? '' : BORDER_CLASSES[border === 'auto' ? AUTO_BORDERS[variant] : border][surface],
       PADDING_CLASSES[this.padding()][surface],
       this.clip() ? 'overflow-hidden' : '',
     ]

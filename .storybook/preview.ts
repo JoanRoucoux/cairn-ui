@@ -25,7 +25,14 @@ const preview: Preview = {
     docs: { theme: cairnStorybookTheme(getPreferredColorScheme()) },
     options: {
       storySort: {
-        order: ['Foundations', ['Overview', 'Colors', 'Typography'], 'Inputs', 'Data display', 'Surfaces', 'Feedback'],
+        order: [
+          'Foundations',
+          ['Overview', 'Colors', 'Materials', 'Typography'],
+          'Inputs',
+          'Data display',
+          'Surfaces',
+          'Feedback',
+        ],
       },
     },
   },

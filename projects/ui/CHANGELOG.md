@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.15.0
+
+### Added
+
+- Glass materials in `tokens.css`: `--glass-thin`, `--glass-regular` and `--glass-thick`, each with its blur, sheen, rim, light, edge and shadow tokens, plus `--glass-fill`, `--glass-field`, `--glass-field-border` and `--glass-thumb`.
+- An ambient ground: `--ambient-base`, `--ambient-glow-1` to `--ambient-glow-4` and `--ambient`.
+- `--radius-float`, `--radius-dialog` and `--radius-sheet`.
+- The `glass-thin`, `glass-regular`, `glass-thick`, `glass-fill`, `glass-field` and `bg-ambient` utilities in `theme.css`. Each falls back to an opaque surface under reduced transparency, more contrast, forced colors and when `backdrop-filter` is not supported.
+
+### Changed
+
+- `--radius-control` goes from 0.5rem to 0.75rem.
+- `--muted-foreground`, `--subtle-foreground`, `--positive`, `--negative`, `--stale` and `--control-border` are darker in light mode, and `--muted-foreground`, `--subtle-foreground`, `--positive`, `--negative`, `--stale` and `--control-border` are lighter in dark mode, to keep 4.5:1 text and 3:1 boundaries on glass.
+- Cards are thin glass; the elevated and inset variants use the glass fill.
+- `ui-dialog`, `ui-drawer`, `ui-menu` and the select picker are thick glass, drawn on an inner panel so the animated element never blurs. The phone dialog sheet is inset 8px and takes `--radius-sheet`.
+- The tab bar is a floating 62px glass pill with a fade at its scroll edges. The action bar is a glass pill 8px above it, and the menu phone sheet sits 8px above the tab bar.
+- Buttons are pills and outline buttons use the glass fill. Fields and chips use the glass field. The segmented control, meter, skeleton and alert use the glass fill. The active nav item uses the glass fill.
+- Row and table dividers use the glass fill, and `--border` under more contrast.
+- The toast is a pill.
+
+### Breaking
+
+- Removed from `@joanroucoux/cairn-ui/input`: `CONTROL_SURFACES`, `ControlSurface`, `CONTROL_SURFACE_CLASSES` and the `surface` input of `UiInput` and `UiChoiceChips`. Migration: drop `surface="card"`.
+- `--tab-bar-height` is now `calc(86px + env(safe-area-inset-bottom))` and `--action-bar-height` includes the 8px gap above the tab bar. Migration: an app that offsets its content by these tokens needs no change, one that hardcodes the old geometry must follow.
+- `ui-tab-bar` now positions itself (fixed, 26px side insets, 24px above the safe area, z-40) and no longer pads the safe area. Migration: drop your own `fixed inset-x-0 bottom-0` classes and keep only `lg:hidden`.
+- The default `ui-card` ignores the `border` input, because glass draws its own 1px rim.
+- Glass surfaces draw a real 1px border, so cards, bars and overlay panels grow by 2px compared with the old inset shadow.
+- Overlay content moved into an inner `[data-dialog-panel]`, `[data-drawer-panel]` or `[data-menu-panel]`, and the drawer's scroll container is now its inner panel. Migration: a test or style that targets the host element's content or scroll position must target the panel.
+- Migration: put `bg-ambient` on the app shell root, and use `--ambient-base` as the first paint (the `background` of `html` before the stylesheet loads).
+
 ## 0.14.1
 
 ### Fixed

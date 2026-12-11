@@ -7,8 +7,8 @@ const PALETTE = {
     card: '#ffffff',
     elevated: '#f1f3f2',
     border: '#e2e5e4',
-    controlBorder: '#868d8b',
-    mutedForeground: '#5c6462',
+    controlBorder: '#676d6c',
+    mutedForeground: '#474e4c',
     primary: '#161918',
   },
   dark: {
@@ -17,8 +17,8 @@ const PALETTE = {
     card: '#151717',
     elevated: '#101111',
     border: '#242726',
-    controlBorder: '#656c6a',
-    mutedForeground: '#989d9b',
+    controlBorder: '#7d8482',
+    mutedForeground: '#bdc1c0',
     primary: '#f2f4f3',
   },
 } as const;

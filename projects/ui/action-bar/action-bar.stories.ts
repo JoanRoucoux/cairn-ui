@@ -18,15 +18,15 @@ const meta: Meta = {
   parameters: {
     docs: {
       description: {
-        component: `Bar of actions fixed above the tab bar on a phone, such as Sell and Buy on a holding's
-detail: the primary actions, within thumb reach. It sits \`--tab-bar-height\` (52px plus the safe area) above the
-bottom edge, so it clears \`ui-tab-bar\`, draws a hairline on top over the page background, pads with the
-gutter, and splits its width equally between its children. It is hidden from \`64rem\`, where the same
+        component: `Bar of actions floating above the tab bar on a phone, such as Sell and Buy on a holding's
+detail: the primary actions, within thumb reach. It is a regular glass pill on the tab bar's 26px side insets,
+sitting 8px above \`--tab-bar-height\` (86px plus the safe area), so it clears \`ui-tab-bar\`, pads by 8px
+and splits its width equally between its children. It is hidden from \`64rem\`, where the same
 actions live in the page.
 
-Pad the scrolling content by the bar's height (about 73px) so its end is not hidden behind it.
+Pad the scrolling content by the space the bar takes, its height plus the 8px gap (about 74px), so its end is not hidden behind it.
 
-While it is on the page the bar publishes its height as \`--action-bar-height\` on the root element:
+While it is on the page the bar publishes its height plus the 8px gap as \`--action-bar-height\` on the root element:
 \`ui-toaster\` adds it to its offset, so a confirmation sits 8px above the bar and never covers the actions.
 
 #### When to use
@@ -53,7 +53,7 @@ While it is on the page the bar publishes its height as \`--action-bar-height\` 
           <button ui-button variant="outline" size="tall" type="button">Sell</button>
           <button ui-button size="tall" type="button">Buy</button>
         </ui-action-bar>
-        <nav ui-tab-bar class="absolute inset-x-0 bottom-0">
+        <nav ui-tab-bar>
           <a ui-tab active href="#">Portfolio</a>
           <a ui-tab href="#">Holdings</a>
         </nav>

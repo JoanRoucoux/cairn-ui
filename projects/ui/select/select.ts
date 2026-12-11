@@ -20,9 +20,7 @@ const PICKER_CLASSES = [
   '[&::picker(select)]:[appearance:base-select]',
   '[&::picker(select)]:my-1.5',
   '[&::picker(select)]:rounded-control',
-  '[&::picker(select)]:border',
-  '[&::picker(select)]:border-(--border)',
-  '[&::picker(select)]:bg-(--card)',
+  '[&::picker(select)]:glass-thick',
   '[&::picker(select)]:[position-try-fallbacks:none]',
   '[&::picker(select)]:overflow-y-auto',
   '[&::picker(select)]:p-1',
@@ -49,7 +47,6 @@ export class UiSelect implements UiControl {
   readonly touched = input(false);
 
   protected readonly classes = computed(
-    () =>
-      `${CONTROL_BASE_CLASSES} bg-(--background) ${SELECT_CLASSES} ${PICKER_CLASSES} ${CONTROL_SIZE_CLASSES[this.size()]}`,
+    () => `${CONTROL_BASE_CLASSES} ${SELECT_CLASSES} ${PICKER_CLASSES} ${CONTROL_SIZE_CLASSES[this.size()]}`,
   );
 }

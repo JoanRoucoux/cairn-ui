@@ -21,7 +21,7 @@ const TRIGGER_CLASSES =
 const PILL_CLASSES =
   'flex h-[34px] items-center rounded-pill pr-[30px] pl-3 text-label font-medium whitespace-nowrap forced-colors:border pointer-fine:h-8';
 
-const REST_PILL_CLASSES = 'bg-(--card) text-(--foreground) shadow-[inset_0_0_0_1px_var(--control-border)]';
+const REST_PILL_CLASSES = 'glass-field text-(--foreground) shadow-[inset_0_0_0_1px_var(--control-border)]';
 
 const ACTIVE_PILL_CLASSES =
   'bg-(--primary) text-(--primary-foreground) forced-colors:forced-color-adjust-none forced-colors:bg-[color:Highlight]! forced-colors:text-[color:HighlightText]!';

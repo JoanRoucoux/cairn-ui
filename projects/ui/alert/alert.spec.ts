@@ -28,7 +28,7 @@ describe('UiAlert', () => {
 
     const alert = screen.getByRole('alert');
     expect(alert).toHaveClass(
-      'bg-(--card)',
+      'glass-fill',
       'rounded-control',
       'shadow-[inset_0_0_0_1px_var(--border)]',
       'px-3.5',
@@ -67,7 +67,7 @@ describe('UiAlert', () => {
     });
 
     const warning = container.querySelector('ui-alert')!;
-    expect(warning).not.toHaveClass('bg-(--card)');
+    expect(warning).not.toHaveClass('glass-fill');
     expect(warning).not.toHaveAttribute('role');
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
@@ -122,8 +122,8 @@ describe('UiAlert info', () => {
     });
 
     const note = screen.getByRole('note');
-    expect(note).toHaveClass('bg-(--muted)', 'rounded-control', 'p-3', 'text-(--foreground)', 'gap-2.5');
-    expect(note).not.toHaveClass('bg-(--card)');
+    expect(note).toHaveClass('glass-fill', 'rounded-control', 'p-3', 'text-(--foreground)', 'gap-2.5');
+    expect(note).not.toHaveClass('bg-(--muted)');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(note).toHaveTextContent('Cairn can’t verify this ISIN before it’s added.');

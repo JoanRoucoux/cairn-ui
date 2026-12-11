@@ -15,7 +15,7 @@ const PILL_CLASSES =
 const SELECTED_PILL_CLASSES =
   'bg-(--primary) text-(--primary-foreground) forced-colors:forced-color-adjust-none forced-colors:bg-[color:Highlight]! forced-colors:text-[color:HighlightText]!';
 
-const UNSELECTED_PILL_CLASSES = 'bg-(--card) text-(--foreground) shadow-[inset_0_0_0_1px_var(--control-border)]';
+const UNSELECTED_PILL_CLASSES = 'glass-field text-(--foreground) shadow-[inset_0_0_0_1px_var(--control-border)]';
 
 /**
  * A row of single-choice filter pills, each with an optional count, that narrows a list in place.

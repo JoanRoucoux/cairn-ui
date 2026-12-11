@@ -1,4 +1,6 @@
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
+import { expect } from 'storybook/test';
+import { cdp } from 'vitest/browser';
 
 import {
   CARD_BORDERS,
@@ -71,7 +73,7 @@ const meta: Meta<CardArgs> = {
       control: 'inline-radio',
       options: [...CARD_BORDERS],
       description:
-        'Inset 1px ring. `auto` (default) follows the variant: `border` for `default`, `hairline` for `elevated`, `none` for `inset`. Set it to override: a hairline results box, a bordered picked title.',
+        'Inset 1px ring on the `elevated` and `inset` variants. The `default` card is thin glass and draws its own rim, so it ignores this. `auto` follows the variant: `hairline` for `elevated`, `none` for `inset`.',
     },
     padding: {
       control: 'select',
@@ -113,4 +115,26 @@ export const List: Story = {
 
 export const Inset: Story = {
   args: { variant: 'inset', padding: 'sm' },
+};
+
+export const ForcedColors: Story = {
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const session = cdp();
+    await session.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'forced-colors', value: 'active' }],
+    });
+
+    try {
+      const card = canvasElement.querySelector('ui-card') as HTMLElement;
+      const style = getComputedStyle(card);
+
+      await expect(style.borderTopWidth).not.toBe('0px');
+      await expect(style.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
+      await expect(style.borderTopColor).not.toBe('transparent');
+      await expect(style.backdropFilter).toBe('none');
+    } finally {
+      await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'none' }] });
+    }
+  },
 };

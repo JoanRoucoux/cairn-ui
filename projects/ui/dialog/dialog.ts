@@ -102,66 +102,71 @@ const nextId = (() => {
       (close)="modal.onNativeClose()"
     >
       <div
-        aria-hidden="true"
-        class="flex h-5 touch-none justify-center lg:hidden"
-        data-dialog-handle
-        [class]="spec().handle"
+        class="glass-thick max-lg:rounded-sheet lg:rounded-dialog flex min-h-0 flex-1 flex-col overflow-hidden text-(--foreground) forced-colors:border"
+        data-dialog-panel
       >
-        <span class="rounded-pill h-[5px] w-9 bg-(--border)"></span>
-      </div>
+        <div
+          aria-hidden="true"
+          class="flex h-5 touch-none justify-center lg:hidden"
+          data-dialog-handle
+          [class]="spec().handle"
+        >
+          <span class="rounded-pill h-[5px] w-9 bg-(--border)"></span>
+        </div>
 
-      <div data-dialog-header [class]="headerClasses()">
-        <div class="flex min-w-0 flex-1 flex-col" [class.max-lg:pt-1]="description()">
-          <h2 class="text-title font-semibold" [id]="headingId">{{ heading() }}</h2>
+        <div data-dialog-header [class]="headerClasses()">
+          <div class="flex min-w-0 flex-1 flex-col" [class.max-lg:pt-1]="description()">
+            <h2 class="text-title font-semibold" [id]="headingId">{{ heading() }}</h2>
 
-          @if (description()) {
-            <p
-              class="text-label text-(--muted-foreground)"
-              [class.truncate]="truncateDescription()"
-              [id]="descriptionId"
+            @if (description()) {
+              <p
+                class="text-label text-(--muted-foreground)"
+                [class.truncate]="truncateDescription()"
+                [id]="descriptionId"
+              >
+                {{ description() }}
+              </p>
+            }
+          </div>
+
+          @if (closeLabel()) {
+            <button
+              type="button"
+              [attr.aria-label]="closeLabel()"
+              [class]="crossClasses"
+              [disabled]="busy()"
+              (click)="modal.close('cross')"
             >
-              {{ description() }}
-            </p>
+              <svg
+                aria-hidden="true"
+                class="block size-[22px] fill-none stroke-current stroke-[1.75]"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                viewBox="0 0 24 24"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
           }
         </div>
 
-        @if (closeLabel()) {
-          <button
-            type="button"
-            [attr.aria-label]="closeLabel()"
-            [class]="crossClasses"
-            [disabled]="busy()"
-            (click)="modal.close('cross')"
-          >
-            <svg
-              aria-hidden="true"
-              class="block size-[22px] fill-none stroke-current stroke-[1.75]"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              viewBox="0 0 24 24"
-            >
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </button>
-        }
-      </div>
-
-      <div
-        class="min-h-0 flex-1 overflow-y-auto px-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring) lg:px-6"
-        data-dialog-body
-        [attr.aria-labelledby]="scrollable() ? headingId : null"
-        [attr.role]="scrollable() ? 'region' : null"
-        [attr.tabindex]="scrollable() ? 0 : null"
-        [id]="bodyId"
-      >
-        <div class="flex flex-col gap-4 empty:hidden" [class]="spec().body">
-          <ng-content />
+        <div
+          class="min-h-0 flex-1 overflow-y-auto px-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring) lg:px-6"
+          data-dialog-body
+          [attr.aria-labelledby]="scrollable() ? headingId : null"
+          [attr.role]="scrollable() ? 'region' : null"
+          [attr.tabindex]="scrollable() ? 0 : null"
+          [id]="bodyId"
+        >
+          <div class="flex flex-col gap-4 empty:hidden" [class]="spec().body">
+            <ng-content />
+          </div>
         </div>
-      </div>
 
-      <div data-dialog-footer [class]="footerClasses()">
-        <ng-content select="[dialogActions]" />
+        <div data-dialog-footer [class]="footerClasses()">
+          <ng-content select="[dialogActions]" />
+        </div>
       </div>
     </dialog>
   `,
@@ -219,7 +224,7 @@ export class UiDialog {
 
   protected readonly classes = computed(
     () =>
-      `open:flex w-full flex-col overflow-hidden m-auto mt-auto max-lg:max-h-[calc(100dvh-2rem-env(safe-area-inset-top))] lg:max-h-[calc(100dvh-96px)] max-lg:mb-0 max-lg:max-w-none max-lg:rounded-b-none lg:max-w-(--dialog-width) rounded-container forced-colors:border bg-(--card) text-(--foreground) outline-none shadow-[0_0_0_1px_var(--border),0_24px_64px_rgb(0_0_0/0.24)] max-lg:shadow-[0_-1px_0_var(--border),0_-12px_32px_rgb(0_0_0/0.16)] ${this.stacked() ? 'backdrop:bg-black/[0.24]' : 'backdrop:bg-black/[0.36]'} ${this.sheet() === 'full' ? 'max-lg:h-[calc(100dvh-58px)]' : ''}`,
+      `open:flex flex-col overflow-visible bg-transparent p-0 m-auto mt-auto max-lg:max-h-[calc(100dvh-2rem-env(safe-area-inset-top))] lg:max-h-[calc(100dvh-96px)] max-lg:mb-2 max-lg:w-[calc(100%-1rem)] max-lg:max-w-none lg:w-full lg:max-w-(--dialog-width) text-(--foreground) outline-none ${this.stacked() ? 'backdrop:bg-black/[0.24]' : 'backdrop:bg-black/[0.36]'} ${this.sheet() === 'full' ? 'max-lg:h-[calc(100dvh-66px)]' : ''}`,
   );
 
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);

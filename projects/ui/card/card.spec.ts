@@ -10,9 +10,9 @@ describe('UiCard', () => {
   });
 
   it.each<[CardVariant, string]>([
-    ['default', 'bg-(--card)'],
-    ['elevated', 'bg-(--elevated)'],
-    ['inset', 'bg-(--background)'],
+    ['default', 'glass-thin'],
+    ['elevated', 'glass-fill'],
+    ['inset', 'glass-fill'],
   ])('applies the %s variant classes', async (variant, expectedClass) => {
     await render('<ui-card [variant]="variant">Total</ui-card>', {
       imports: [UiCard],
@@ -22,11 +22,51 @@ describe('UiCard', () => {
     expect(screen.getByText('Total')).toHaveClass(expectedClass);
   });
 
-  it('draws its border as an inset shadow so padding matches the board', async () => {
+  it('draws its rim with the glass and adds no inset shadow', async () => {
     await render('<ui-card>Total</ui-card>', { imports: [UiCard] });
 
-    expect(screen.getByText('Total')).toHaveClass('shadow-[inset_0_0_0_1px_var(--border)]');
+    const card = screen.getByText('Total');
+
+    expect(card).toHaveClass('glass-thin', 'rounded-container');
+    expect(card).not.toHaveClass('bg-(--card)');
+    expect(card.className).not.toContain('shadow-');
   });
+
+  it.each<[CardVariant]>([['elevated'], ['inset']])('never uses thin glass on the %s variant', async (variant) => {
+    await render('<ui-card [variant]="variant">Total</ui-card>', {
+      imports: [UiCard],
+      componentProperties: { variant },
+    });
+
+    expect(screen.getByText('Total').className).not.toContain('glass-thin');
+  });
+
+  it.each<[CardSurface, string]>([
+    ['lg', 'lg:'],
+    ['max-lg', 'max-lg:'],
+  ])('uses glass-fill on the elevated variant with surface %s', async (surface, prefix) => {
+    await render('<ui-card variant="elevated" [surface]="surface">Total</ui-card>', {
+      imports: [UiCard],
+      componentProperties: { surface },
+    });
+
+    const card = screen.getByText('Total');
+
+    expect(card).toHaveClass(`${prefix}glass-fill`);
+    expect(card.className).not.toContain('glass-thin');
+  });
+
+  it.each<[CardBorder]>([['border'], ['hairline']])(
+    'adds no inset shadow for border %s on the default variant',
+    async (border) => {
+      await render('<ui-card [border]="border">Total</ui-card>', {
+        imports: [UiCard],
+        componentProperties: { border },
+      });
+
+      expect(screen.getByText('Total').className).not.toContain('shadow-');
+    },
+  );
 
   it.each<[CardPadding, string]>([
     ['none', 'p-0'],
@@ -52,22 +92,16 @@ describe('UiCard', () => {
 
       const card = screen.getByText('Total');
 
-      expect(card).toHaveClass('rounded-control', 'bg-(--background)');
+      expect(card).toHaveClass('rounded-control', 'glass-fill');
       expect(card.className).not.toContain('shadow-');
     });
   });
 
   describe('border', () => {
-    it.each<[CardVariant, string]>([
-      ['default', 'shadow-[inset_0_0_0_1px_var(--border)]'],
-      ['elevated', 'shadow-[inset_0_0_0_1px_var(--hairline)]'],
-    ])('follows the %s variant by default', async (variant, expectedClass) => {
-      await render('<ui-card [variant]="variant">Total</ui-card>', {
-        imports: [UiCard],
-        componentProperties: { variant },
-      });
+    it('follows the elevated variant by default', async () => {
+      await render('<ui-card variant="elevated">Total</ui-card>', { imports: [UiCard] });
 
-      expect(screen.getByText('Total')).toHaveClass(expectedClass);
+      expect(screen.getByText('Total')).toHaveClass('shadow-[inset_0_0_0_1px_var(--hairline)]');
     });
 
     it.each<[CardBorder, string | null]>([
@@ -89,8 +123,8 @@ describe('UiCard', () => {
       }
     });
 
-    it('can remove the border of a default card', async () => {
-      await render('<ui-card border="none">Total</ui-card>', { imports: [UiCard] });
+    it('can remove the border of an elevated card', async () => {
+      await render('<ui-card variant="elevated" border="none">Total</ui-card>', { imports: [UiCard] });
 
       expect(screen.getByText('Total').className).not.toContain('shadow-');
     });
@@ -129,7 +163,7 @@ describe('UiCard', () => {
     it('draws the surface and the padding at every width by default', async () => {
       await render('<ui-card>Total</ui-card>', { imports: [UiCard] });
 
-      expect(screen.getByText('Total')).toHaveClass('rounded-container', 'bg-(--card)', 'p-(--inset-card)');
+      expect(screen.getByText('Total')).toHaveClass('rounded-container', 'glass-thin', 'p-(--inset-card)');
     });
 
     it.each<[CardSurface, string]>([
@@ -143,13 +177,8 @@ describe('UiCard', () => {
 
       const card = screen.getByText('Total');
 
-      expect(card).toHaveClass(
-        `${prefix}rounded-container`,
-        `${prefix}bg-(--card)`,
-        `${prefix}shadow-[inset_0_0_0_1px_var(--border)]`,
-        `${prefix}p-(--inset-card)`,
-      );
-      expect(card).not.toHaveClass('bg-(--card)', 'p-(--inset-card)', 'rounded-container');
+      expect(card).toHaveClass(`${prefix}rounded-container`, `${prefix}glass-thin`, `${prefix}p-(--inset-card)`);
+      expect(card).not.toHaveClass('glass-thin', 'p-(--inset-card)', 'rounded-container');
     });
 
     it('applies to the elevated variant and to the rows padding', async () => {
@@ -157,11 +186,7 @@ describe('UiCard', () => {
         imports: [UiCard],
       });
 
-      expect(screen.getByText('Total')).toHaveClass(
-        'max-lg:bg-(--elevated)',
-        'max-lg:px-(--inset-card)',
-        'max-lg:py-1',
-      );
+      expect(screen.getByText('Total')).toHaveClass('max-lg:glass-fill', 'max-lg:px-(--inset-card)', 'max-lg:py-1');
     });
   });
 });
