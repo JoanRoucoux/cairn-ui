@@ -41,11 +41,11 @@ row, active legend row, delta pill). Each row below shows the worst of them, and
 
 export const contrastTokens = [
   ['foreground', 'background', 'Default text on background', '16.62:1', '15.58:1'],
-  ['muted-foreground', 'background', 'Secondary text', '6.56:1', '8.27:1'],
-  ['subtle-foreground', 'background', 'Tertiary text and unknown values', '6.24:1', '7.59:1'],
-  ['positive', 'background', 'Gain', '6.30:1', '8.50:1'],
-  ['negative', 'background', 'Loss and destructive actions', '6.23:1', '7.24:1'],
-  ['stale', 'background', 'Quote older than the freshness rule allows', '6.26:1', '7.03:1'],
+  ['muted-foreground', 'background', 'Secondary text', '8.02:1', '8.27:1'],
+  ['subtle-foreground', 'background', 'Tertiary text and unknown values', '7.38:1', '7.59:1'],
+  ['positive', 'background', 'Gain', '7.43:1', '8.50:1'],
+  ['negative', 'background', 'Loss and destructive actions', '7.41:1', '7.24:1'],
+  ['stale', 'background', 'Quote older than the freshness rule allows', '7.37:1', '7.11:1'],
   ['primary-foreground', 'primary-to', 'Text on primary', '11.37:1', '12.37:1'],
 ];
 
@@ -82,7 +82,7 @@ WCAG 1.4.11 asks 3:1 for the boundary of an interactive control and for the focu
 
 | Token              | Light   | Dark    |
 | ------------------ | ------- | ------- |
-| `--control-border` | 3.98:1  | 4.28:1  |
+| `--control-border` | 4.73:1  | 4.28:1  |
 | `--ring`           | 15.88:1 | 14.82:1 |
 
 In forced colors (`forced-colors: active`) the browser drops box shadows and background colors, so every edge is also drawn as a 1px border and a selected, current or pressed state switches to a system `Highlight` indicator (the `Highlight` and `HighlightText` fill pair, an outline or text).
@@ -97,14 +97,14 @@ Surfaces are frosted: a thin, regular or thick translucent material over a fixed
 
 | Token                 | Light   | Dark    |
 | --------------------- | ------- | ------- |
-| `--foreground`        | 12.64:1 | 11.57:1 |
-| `--muted-foreground`  | 4.76:1  | 5.61:1  |
-| `--subtle-foreground` | 4.53:1  | 5.15:1  |
-| `--positive`          | 4.57:1  | 5.76:1  |
-| `--negative`          | 4.52:1  | 4.91:1  |
-| `--stale`             | 4.54:1  | 4.77:1  |
-| `--control-border`    | 3.03:1  | 3.50:1  |
-| `--ring`              | 12.08:1 | 12.09:1 |
+| `--foreground`        | 10.73:1 | 10.87:1 |
+| `--muted-foreground`  | 4.94:1  | 5.27:1  |
+| `--subtle-foreground` | 4.55:1  | 4.84:1  |
+| `--positive`          | 4.58:1  | 5.42:1  |
+| `--negative`          | 4.57:1  | 4.62:1  |
+| `--stale`             | 4.54:1  | 4.53:1  |
+| `--control-border`    | 3.06:1  | 3.29:1  |
+| `--ring`              | 10.25:1 | 11.37:1 |
 
 Under `prefers-reduced-transparency`, `prefers-contrast: more` and forced colors, every material falls back to its opaque twin (`--card`, `--elevated`, `--background`), which clears the ratios above.
 
