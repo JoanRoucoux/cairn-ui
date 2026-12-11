@@ -70,7 +70,7 @@ describe('UiMenu', () => {
     );
   });
 
-  it('enters at the fast duration and leaves in 120 ms', async () => {
+  it('enters at the fast duration, leaves in 120 ms and draws its glass on the inner panel', async () => {
     const { container } = await render(template, {
       imports: [UiMenu, UiMenuTrigger, UiMenuItem],
       componentProperties: { edited: vi.fn() },
@@ -236,7 +236,7 @@ describe('UiMenu', () => {
       expect(menu.textContent).not.toContain('Livret A');
     });
 
-    it('becomes a bottom action sheet below 64rem', async () => {
+    it('becomes a bottom action sheet below 64rem with its glass on the inner panel', async () => {
       const { container } = await render(sheetTemplate, { imports });
 
       const menu = container.querySelector('ui-menu') as HTMLElement;

@@ -131,7 +131,10 @@ describe('UiDialog', () => {
   it('keeps the veil classes', async () => {
     const { container } = await renderDialog();
 
-    expect(container.querySelector('dialog')).toHaveClass('backdrop:bg-black/[0.36]');
+    const dialog = container.querySelector('dialog');
+
+    expect(dialog).toHaveClass('backdrop:bg-black/[0.36]');
+    expect(dialog).not.toHaveClass('backdrop:bg-black/[0.24]');
   });
 
   it('shows a drag handle only under lg', async () => {

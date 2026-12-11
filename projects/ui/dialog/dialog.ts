@@ -224,7 +224,7 @@ export class UiDialog {
 
   protected readonly classes = computed(
     () =>
-      `open:flex flex-col overflow-visible bg-transparent p-0 m-auto mt-auto max-lg:max-h-[calc(100dvh-2rem-env(safe-area-inset-top))] lg:max-h-[calc(100dvh-96px)] max-lg:mb-2 max-lg:w-[calc(100%-1rem)] max-lg:max-w-none lg:w-full lg:max-w-(--dialog-width) text-(--foreground) outline-none ${this.stacked() ? 'backdrop:bg-black/[0.24]' : 'backdrop:bg-black/[0.36]'} ${this.sheet() === 'full' ? 'max-lg:h-[calc(100dvh-58px)]' : ''}`,
+      `open:flex flex-col overflow-visible bg-transparent p-0 m-auto mt-auto max-lg:max-h-[calc(100dvh-2rem-env(safe-area-inset-top))] lg:max-h-[calc(100dvh-96px)] max-lg:mb-2 max-lg:w-[calc(100%-1rem)] max-lg:max-w-none lg:w-full lg:max-w-(--dialog-width) text-(--foreground) outline-none ${this.stacked() ? 'backdrop:bg-black/[0.24]' : 'backdrop:bg-black/[0.36]'} ${this.sheet() === 'full' ? 'max-lg:h-[calc(100dvh-66px)]' : ''}`,
   );
 
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);

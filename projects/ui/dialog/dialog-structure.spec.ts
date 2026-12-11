@@ -73,13 +73,13 @@ describe('UiDialog structure', () => {
   it('fits its content on a sheet by default', async () => {
     const { container } = await renderWith('');
 
-    expect(container.querySelector('dialog')).not.toHaveClass('max-lg:h-[calc(100dvh-58px)]');
+    expect(container.querySelector('dialog')).not.toHaveClass('max-lg:h-[calc(100dvh-66px)]');
   });
 
   it('fills the screen below 58px on a full sheet', async () => {
     const { container } = await renderWith('sheet="full"');
 
-    expect(container.querySelector('dialog')).toHaveClass('max-lg:h-[calc(100dvh-58px)]');
+    expect(container.querySelector('dialog')).toHaveClass('max-lg:h-[calc(100dvh-66px)]');
   });
 
   it('turns the confirm variant into an alertdialog with one 24px padding and no hairlines', async () => {
