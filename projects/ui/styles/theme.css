@@ -23,8 +23,11 @@
   --text-display--line-height: 2.75rem;
   --text-display--letter-spacing: -0.02em;
 
-  --radius-control: 0.5rem;
+  --radius-control: 0.75rem;
   --radius-container: 0.75rem;
+  --radius-float: 1.25rem;
+  --radius-dialog: 1.75rem;
+  --radius-sheet: 2.375rem;
   --radius-pill: 9999px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

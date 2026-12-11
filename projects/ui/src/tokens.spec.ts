@@ -122,6 +122,135 @@ describe('non-text contrast', () => {
   });
 });
 
+const GLASS_COLOR_TOKENS = [
+  '--ambient-base',
+  '--ambient-glow-1',
+  '--ambient-glow-2',
+  '--ambient-glow-3',
+  '--ambient-glow-4',
+  '--glass-thin',
+  '--glass-regular',
+  '--glass-thick',
+  '--glass-sheen',
+  '--glass-rim-1',
+  '--glass-rim-2',
+  '--glass-rim-3',
+  '--glass-rim-4',
+  '--glass-light',
+  '--glass-fill',
+  '--glass-field',
+  '--glass-field-border',
+];
+
+const glassSurfaces = (scheme: Scheme): Map<string, Rgb> => {
+  const base = parseColor(colorOf('--ambient-base', scheme)).rgb;
+  const grounds = new Map<string, Rgb>([['--ambient-base', base]]);
+
+  for (const n of [1, 2, 3, 4]) {
+    grounds.set(`--ambient-glow-${n}`, over(colorOf(`--ambient-glow-${n}`, scheme), base));
+  }
+
+  const surfaces = new Map<string, Rgb>();
+
+  for (const [ground, rgb] of grounds) {
+    for (const material of ['--glass-thin', '--glass-regular', '--glass-thick']) {
+      surfaces.set(`${material} over ${ground}`, over(colorOf(material, scheme), rgb));
+    }
+
+    surfaces.set(
+      `--glass-fill over --glass-thin over ${ground}`,
+      over(colorOf('--glass-fill', scheme), over(colorOf('--glass-thin', scheme), rgb)),
+    );
+  }
+
+  return surfaces;
+};
+
+describe('glass contrast', () => {
+  const TEXT = ['--foreground', '--muted-foreground', '--subtle-foreground', '--positive', '--negative', '--stale'];
+
+  it.each(['light', 'dark'] as const)(
+    'keeps every text token at 4.5:1 on every material over the worst ground in %s',
+    (scheme) => {
+      const failures: string[] = [];
+      const surfaces = glassSurfaces(scheme);
+
+      for (const text of TEXT) {
+        const foreground = parseColor(colorOf(text, scheme)).rgb;
+
+        for (const [surface, rgb] of surfaces) {
+          const ratio = contrast(foreground, rgb);
+
+          if (ratio < 4.5) {
+            failures.push(`${text} on ${surface}: ${ratio.toFixed(2)}`);
+          }
+        }
+      }
+
+      expect(failures).toEqual([]);
+    },
+  );
+
+  it.each(['light', 'dark'] as const)('keeps --control-border and --ring at 3:1 on every material in %s', (scheme) => {
+    const failures: string[] = [];
+    const surfaces = glassSurfaces(scheme);
+
+    for (const token of ['--control-border', '--ring']) {
+      const color = parseColor(colorOf(token, scheme)).rgb;
+
+      for (const [surface, rgb] of surfaces) {
+        const ratio = contrast(color, rgb);
+
+        if (ratio < 3) {
+          failures.push(`${token} on ${surface}: ${ratio.toFixed(2)}`);
+        }
+      }
+    }
+
+    expect(failures).toEqual([]);
+  });
+
+  it('declares every glass and ambient token with a light and a dark value', () => {
+    for (const token of GLASS_COLOR_TOKENS) {
+      for (const scheme of ['light', 'dark'] as const) {
+        expect(parseColor(colorOf(token, scheme)).alpha).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('declares the blur, edge, shadow, composed ground and float radii', () => {
+    const values = parseDeclarations(tokens);
+
+    expect(values.get('--glass-blur-thin')).toBe('20px');
+    expect(values.get('--glass-blur-regular')).toBe('24px');
+    expect(values.get('--glass-blur-thick')).toBe('40px');
+    expect(values.get('--radius-control')).toBe('0.75rem');
+    expect(values.get('--radius-float')).toBe('1.25rem');
+    expect(values.get('--radius-dialog')).toBe('1.75rem');
+    expect(values.get('--radius-sheet')).toBe('2.375rem');
+
+    for (const token of [
+      '--ambient',
+      '--glass-edge',
+      '--glass-shadow-card',
+      '--glass-shadow-float',
+      '--glass-shadow-thick',
+    ]) {
+      expect(values.has(token)).toBe(true);
+    }
+  });
+
+  it('mirrors the float radii in theme.css', () => {
+    const themeValues = parseDeclarations(theme);
+    const tokenValues = parseDeclarations(tokens);
+
+    for (const token of ['--radius-control', '--radius-float', '--radius-dialog', '--radius-sheet']) {
+      expect(themeValues.get(token)).toBeDefined();
+      expect(themeValues.get(token)).toBe(tokenValues.get(token));
+    }
+  });
+});
+
 describe('design tokens', () => {
   it.each([
     '--background',

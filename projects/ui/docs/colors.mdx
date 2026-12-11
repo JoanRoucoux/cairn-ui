@@ -41,11 +41,11 @@ row, active legend row, delta pill). Each row below shows the worst of them, and
 
 export const contrastTokens = [
   ['foreground', 'background', 'Default text on background', '16.62:1', '15.58:1'],
-  ['muted-foreground', 'background', 'Secondary text', '4.97:1', '5.03:1'],
-  ['subtle-foreground', 'background', 'Tertiary text and unknown values', '4.54:1', '4.54:1'],
-  ['positive', 'background', 'Gain', '4.54:1', '5.97:1'],
-  ['negative', 'background', 'Loss and destructive actions', '4.54:1', '4.53:1'],
-  ['stale', 'background', 'Quote older than the freshness rule allows', '4.56:1', '4.94:1'],
+  ['muted-foreground', 'background', 'Secondary text', '6.56:1', '8.27:1'],
+  ['subtle-foreground', 'background', 'Tertiary text and unknown values', '6.24:1', '7.59:1'],
+  ['positive', 'background', 'Gain', '6.30:1', '8.50:1'],
+  ['negative', 'background', 'Loss and destructive actions', '6.23:1', '7.24:1'],
+  ['stale', 'background', 'Quote older than the freshness rule allows', '6.26:1', '7.03:1'],
   ['primary-foreground', 'primary-to', 'Text on primary', '11.37:1', '12.37:1'],
 ];
 
@@ -82,7 +82,7 @@ WCAG 1.4.11 asks 3:1 for the boundary of an interactive control and for the focu
 
 | Token              | Light   | Dark    |
 | ------------------ | ------- | ------- |
-| `--control-border` | 3.04:1  | 3.05:1  |
+| `--control-border` | 3.98:1  | 4.28:1  |
 | `--ring`           | 15.88:1 | 14.82:1 |
 
 In forced colors (`forced-colors: active`) the browser drops box shadows and background colors, so every edge is also drawn as a 1px border and a selected, current or pressed state switches to a system `Highlight` indicator (the `Highlight` and `HighlightText` fill pair, an outline or text).
@@ -90,6 +90,23 @@ In forced colors (`forced-colors: active`) the browser drops box shadows and bac
 `--positive`, `--negative` and `--stale` are **darker in light mode than in dark mode**. This is not an
 inconsistency: a mid-tone green that reads at 8.5:1 on a near-black ground only reaches 4.07:1 on white, which
 fails. The role is what stays fixed across schemes, never the hex.
+
+## Glass
+
+Surfaces are frosted: a thin, regular or thick translucent material over a fixed grey ambient ground (`--ambient-base` and four soft glows). A translucent surface has no fixed color, but the ground never moves, so the worst case is computable. `tokens.spec.ts` composites each material (`--glass-thin`, `--glass-regular`, `--glass-thick`, and `--glass-fill` over `--glass-thin`) over the base tone and over each glow, and fails when a text token drops below 4.5:1 or `--control-border` and `--ring` below 3:1. The table gives the worst ratio found.
+
+| Token                 | Light   | Dark    |
+| --------------------- | ------- | ------- |
+| `--foreground`        | 12.64:1 | 11.57:1 |
+| `--muted-foreground`  | 4.76:1  | 5.61:1  |
+| `--subtle-foreground` | 4.53:1  | 5.15:1  |
+| `--positive`          | 4.57:1  | 5.76:1  |
+| `--negative`          | 4.52:1  | 4.91:1  |
+| `--stale`             | 4.54:1  | 4.77:1  |
+| `--control-border`    | 3.03:1  | 3.50:1  |
+| `--ring`              | 12.08:1 | 12.09:1 |
+
+Under `prefers-reduced-transparency`, `prefers-contrast: more` and forced colors, every material falls back to its opaque twin (`--card`, `--elevated`, `--background`), which clears the ratios above.
 
 ## The neutral ramp
 
@@ -121,6 +138,31 @@ export const tokens = [
   ['stale', 'Quote older than the freshness rule allows'],
   ['ramp-1', 'Allocation bar, largest share'],
   ['ramp-6', 'Allocation bar, smallest share'],
+  ['ambient-base', 'Base tone of the fixed ambient ground behind every glass surface'],
+  ['ambient-glow-1', 'Top left soft light of the ambient ground'],
+  ['ambient-glow-2', 'Right soft shade of the ambient ground, the darkest point in light'],
+  ['ambient-glow-3', 'Bottom soft light of the ambient ground'],
+  ['ambient-glow-4', 'Center right soft shade of the ambient ground'],
+  ['ambient', 'The four glows composed over the base tone, one background value for the fixed layer'],
+  ['glass-thin', 'Thin material: content cards'],
+  ['glass-regular', 'Regular material: tab bar, sidebar, header, action bar'],
+  ['glass-thick', 'Thick material: dialog, sheet, drawer, menu, select picker, toast'],
+  ['glass-blur-thin', 'Backdrop blur of the thin material'],
+  ['glass-blur-regular', 'Backdrop blur of the regular material'],
+  ['glass-blur-thick', 'Backdrop blur of the thick material'],
+  ['glass-sheen', 'Diagonal sheen painted on the top of a glass surface'],
+  ['glass-rim-1', 'Specular rim, bright top left stop'],
+  ['glass-rim-2', 'Specular rim, faint upper middle stop'],
+  ['glass-rim-3', 'Specular rim, faint lower middle stop'],
+  ['glass-rim-4', 'Specular rim, relit bottom right stop'],
+  ['glass-light', 'Inner top light line of a glass surface'],
+  ['glass-edge', 'Lit inner top and bottom edges of floating glass'],
+  ['glass-shadow-card', 'Shadow of a thin glass card'],
+  ['glass-shadow-float', 'Shadow of floating regular glass'],
+  ['glass-shadow-thick', 'Shadow of thick glass: dialog, sheet, menu'],
+  ['glass-fill', 'Tinted fill for controls inside glass: segmented track, chips, meters, row hover'],
+  ['glass-field', 'Input fill inside glass'],
+  ['glass-field-border', 'Decorative input edge inside glass, never the control boundary'],
 ];
 
 export const Swatch = ({ token, scheme }) => (
