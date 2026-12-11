@@ -28,6 +28,9 @@ not scanned by default):
 @source '../node_modules/@joanroucoux/cairn-ui';
 ```
 
+`theme.css` also defines the glass materials (the `glass-thin`, `glass-regular`, `glass-thick`, `glass-fill` and
+`glass-field` utilities): put `bg-ambient` on the app shell root, and paint `--ambient-base` first.
+
 `fonts.css` self-hosts Rubik and must not be imported through the Tailwind entry above: its `@font-face` rules use
 `url(./fonts/...)` paths relative to the file, and Tailwind's CSS-first pipeline does not rebase them. Add it to the
 `styles` array of `angular.json` instead:

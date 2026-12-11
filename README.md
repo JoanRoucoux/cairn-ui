@@ -50,6 +50,8 @@ Consumers import three stylesheets, in order, and register the package as a Tail
 
 `tokens.css` declares the custom properties, and `theme.css` turns them into Tailwind utilities (`text-body`, `rounded-control`, `ease-out`...) and removes Tailwind's default scales. A consumer that only needs the custom properties, without Tailwind, can import `tokens.css` alone: it stays a pure token sheet with no dependency on `theme.css`.
 
+`theme.css` also defines the glass materials (the `glass-thin`, `glass-regular`, `glass-thick`, `glass-fill` and `glass-field` utilities): put `bg-ambient` on the app shell root, and paint `--ambient-base` first.
+
 `motion.css` ships the keyframes (`cairn-spin`, `cairn-pulse`), the `ui-enter-*` and `ui-leave-fade` classes for Angular's `animate.enter` / `animate.leave`, and the view-transition and theme-switch rules.
 
 `fonts.css` self-hosts Rubik and must **not** be routed through the Tailwind entry above: its `@font-face` rules carry `url(./fonts/...)` relative to itself, and a bundler that inlines it into another CSS file's `@import` (as Tailwind's CSS-first pipeline does) does not rebase that path, so the browser requests a file that was never copied anywhere. Add it wherever the app's own build rebases relative `url()`s in CSS it processes directly instead: for an Angular app, `angular.json`'s `styles` array, next to the Tailwind stylesheet:
