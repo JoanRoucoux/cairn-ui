@@ -24,6 +24,7 @@ describe('UiNavItem', () => {
       'bg-[image:linear-gradient(var(--glass-fill),var(--glass-fill))]',
       'shadow-[inset_0_1px_0_var(--glass-light)]',
       'text-(--foreground)',
+      'forced-colors:bg-none!',
     );
     expect(item).not.toHaveClass('shadow-[inset_0_0_0_1px_var(--control-border)]');
     expect(item).not.toHaveClass('glass-fill');

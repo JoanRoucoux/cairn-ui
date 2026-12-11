@@ -3,6 +3,15 @@ import { render, screen } from '@testing-library/angular';
 import { type SkeletonShape, UiSkeleton } from './skeleton';
 
 describe('UiSkeleton', () => {
+  it('fills every bar with the glass fill', async () => {
+    const { container } = await render('<ui-skeleton [lines]="2" />', { imports: [UiSkeleton] });
+
+    for (const bar of container.querySelectorAll('ui-skeleton > span')) {
+      expect(bar).toHaveClass('glass-fill');
+      expect(bar).not.toHaveClass('bg-(--muted)');
+    }
+  });
+
   it('draws a single bar by default', async () => {
     const { container } = await render('<ui-skeleton />', { imports: [UiSkeleton] });
 
@@ -86,7 +95,7 @@ describe('UiSkeleton', () => {
     expect(ring.getAttribute('viewBox')).toBe('0 0 200 200');
     expect(track.getAttribute('r')).toBe('78');
     expect(track.getAttribute('stroke-width')).toBe('30');
-    expect(track).toHaveClass('stroke-(--muted)');
+    expect(track).toHaveClass('stroke-(--glass-fill)', '[@media(prefers-contrast:more)]:stroke-(--border)');
   });
 
   it('sizes the ring from its size input', async () => {
@@ -121,7 +130,7 @@ describe('UiSkeleton', () => {
     const dot = fixture.nativeElement.querySelector('ui-skeleton > span');
 
     expect(fixture.nativeElement.querySelectorAll('ui-skeleton > span')).toHaveLength(1);
-    expect(dot).toHaveClass('size-3', 'rounded-pill', 'bg-(--muted)');
+    expect(dot).toHaveClass('size-3', 'rounded-pill', 'glass-fill');
     expect(dot.style.animation).toContain('cairn-pulse');
   });
 });

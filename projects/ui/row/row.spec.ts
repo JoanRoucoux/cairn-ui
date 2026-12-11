@@ -320,13 +320,16 @@ describe('UiListRow', () => {
   it('draws the hairline under the row by default', async () => {
     await render('<ul><li uiListRow>MacBook Air</li></ul>', { imports: [UiListRow] });
 
-    expect(screen.getByRole('listitem')).toHaveClass('shadow-[inset_0_-1px_0_var(--hairline)]');
+    expect(screen.getByRole('listitem')).toHaveClass(
+      'shadow-[inset_0_-1px_0_var(--glass-fill)]',
+      '[@media(prefers-contrast:more)]:shadow-[inset_0_-1px_0_var(--border)]',
+    );
   });
 
   it('leaves the hairline out when not ruled', async () => {
     await render('<ul><li uiListRow [ruled]="false">MacBook Air</li></ul>', { imports: [UiListRow] });
 
-    expect(screen.getByRole('listitem')).not.toHaveClass('shadow-[inset_0_-1px_0_var(--hairline)]');
+    expect(screen.getByRole('listitem')).not.toHaveClass('shadow-[inset_0_-1px_0_var(--glass-fill)]');
     expect(screen.getByRole('listitem')).toHaveClass('lg:min-h-17');
   });
 });
@@ -357,7 +360,8 @@ describe('UiRowGroup', () => {
       'flex',
       'flex-col',
       'pt-1',
-      'shadow-[inset_0_1px_0_var(--hairline)]',
+      'shadow-[inset_0_1px_0_var(--glass-fill)]',
+      '[@media(prefers-contrast:more)]:shadow-[inset_0_1px_0_var(--border)]',
     );
   });
 });

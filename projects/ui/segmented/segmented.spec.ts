@@ -126,6 +126,19 @@ describe('UiSegmented', () => {
     expect(fixture.nativeElement.querySelector('[data-thumb]')).toBeNull();
   });
 
+  it('draws the track as a glass fill and the thumb as a lit white pill', async () => {
+    const { fixture } = await renderSegmented('1m');
+    const thumb = fixture.nativeElement.querySelector('[data-thumb]');
+
+    expect(screen.getByRole('radiogroup')).toHaveClass('glass-fill');
+    expect(screen.getByRole('radiogroup')).not.toHaveClass('bg-(--muted)');
+    expect(thumb).toHaveClass(
+      'bg-(--glass-thumb)',
+      'shadow-[0_1px_3px_rgb(0_0_0/0.12),inset_0_1px_0_var(--glass-light),inset_0_0_0_1px_var(--control-border)]',
+    );
+    expect(thumb).not.toHaveClass('bg-(--card)');
+  });
+
   it('stops sliding the thumb under reduced motion', async () => {
     const { fixture } = await renderSegmented('1m');
 

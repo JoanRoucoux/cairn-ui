@@ -41,12 +41,12 @@ describe('UiSelectPill', () => {
     expect(screen.getByRole('menuitemradio', { name: 'All accounts' })).toHaveFocus();
   });
 
-  it('draws an outlined pill on the card surface with a chevron and no cross at rest', async () => {
+  it('draws an outlined glass field pill with a chevron and no cross at rest', async () => {
     await setup().ready;
     const pill = screen.getByRole('button', { name: 'All accounts' }).querySelector('[data-pill]');
 
     expect(pill).toHaveClass(
-      'bg-(--card)',
+      'glass-field',
       'text-(--foreground)',
       'shadow-[inset_0_0_0_1px_var(--control-border)]',
       'rounded-pill',
@@ -61,7 +61,7 @@ describe('UiSelectPill', () => {
     const pill = screen.getByRole('button', { name: 'Account Northwind PEA' }).querySelector('[data-pill]');
 
     expect(pill).toHaveClass('bg-(--primary)', 'text-(--primary-foreground)');
-    expect(pill).not.toHaveClass('bg-(--card)');
+    expect(pill).not.toHaveClass('glass-field');
     expect(document.querySelector('[data-chevron]')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove the account filter' })).not.toContainElement(pill as HTMLElement);
   });

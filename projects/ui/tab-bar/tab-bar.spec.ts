@@ -9,44 +9,69 @@ describe('UiTabBar', () => {
       <a ui-tab href="/holdings"><svg tabIcon></svg>Holdings</a>
     </nav>`;
 
-  it('floats as a 62px regular glass pill on 26px insets, 24px above the safe area', async () => {
-    await render(template, { imports: [UiTabBar, UiTab] });
+  it('positions the nav host only, over a 62px regular glass pill that holds the tabs', async () => {
+    const { container } = await render(template, { imports: [UiTabBar, UiTab] });
 
     const nav = screen.getByRole('navigation');
     expect(nav).toHaveClass(
       'fixed',
-      'glass-regular',
-      'rounded-pill',
       'inset-x-[26px]',
       'bottom-[calc(24px+env(safe-area-inset-bottom))]',
+      'z-40',
       'h-[62px]',
-      'p-[5px]',
+    );
+    expect(nav.className).not.toMatch(/glass-|rounded-pill|\bp-/);
+
+    const pill = container.querySelector('[data-tab-bar-pill]');
+    expect(pill).toHaveClass(
+      'relative',
+      'glass-regular',
+      'rounded-pill',
+      'p-1',
+      'grid',
+      'grid-flow-col',
+      'auto-cols-fr',
+      'items-stretch',
+      'h-full',
       'forced-colors:border',
     );
-    expect(nav.className).not.toContain('bg-(--background)/90');
+    expect(pill?.className).not.toContain('transition');
+    expect(pill).toContainElement(screen.getByRole('link', { name: 'Portfolio' }));
     expect(screen.getByRole('link', { name: 'Portfolio' })).toHaveClass('h-[52px]');
   });
 
-  it('renders a scroll edge fade behind the pill that fades to the ambient base', async () => {
+  it('renders a full width scroll edge fade before the pill, with no mask, going opaque under the fallbacks', async () => {
     const { container } = await render(template, { imports: [UiTabBar, UiTab] });
 
     const fade = container.querySelector('[data-tab-bar-fade]');
     expect(fade).toHaveAttribute('aria-hidden', 'true');
     expect(fade).toHaveClass(
-      'absolute',
-      '-z-10',
+      'fixed',
+      'inset-x-0',
+      'bottom-0',
       'h-[150px]',
       'pointer-events-none',
       'bg-[linear-gradient(to_top,var(--ambient-base),transparent)]',
+      '[@media(prefers-reduced-transparency:reduce)]:bg-[linear-gradient(to_top,var(--background),transparent)]',
+      '[@media(prefers-contrast:more)]:bg-[linear-gradient(to_top,var(--background),transparent)]',
+      'forced-colors:hidden',
     );
+    expect(fade?.className).not.toContain('mask');
+    expect(fade?.className).not.toContain('-z-10');
     expect(container.querySelector('nav')?.firstElementChild).toBe(fade);
+    expect(fade?.nextElementSibling).toBe(container.querySelector('[data-tab-bar-pill]'));
   });
 
   it('gives the active tab a glass fill pill and keeps its forced colors indicator', async () => {
     await render(template, { imports: [UiTabBar, UiTab] });
 
     const active = screen.getByRole('link', { name: 'Portfolio' });
-    expect(active).toHaveClass('glass-fill', 'rounded-pill', 'forced-colors:text-[color:Highlight]');
+    expect(active).toHaveClass(
+      'glass-fill',
+      'rounded-pill',
+      'forced-colors:bg-transparent!',
+      'forced-colors:text-[color:Highlight]',
+    );
     expect(screen.getByRole('link', { name: 'Holdings' })).not.toHaveClass('glass-fill');
   });
 

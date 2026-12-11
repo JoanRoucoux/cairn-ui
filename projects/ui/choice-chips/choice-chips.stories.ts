@@ -1,4 +1,3 @@
-import type { ControlSurface } from '@joanroucoux/cairn-ui/input';
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
 
 import { type ChoiceChipOption, UiChoiceChips } from './choice-chips';
@@ -8,7 +7,6 @@ type ChoiceChipsArgs = {
   label: string;
   ariaLabel: string;
   value: string;
-  surface: ControlSurface;
   disabled: boolean;
 };
 
@@ -58,7 +56,6 @@ or with Signal Forms' \`[formField]\`, which fills \`disabled\`, \`errors\`, \`i
         [options]="options"
         [label]="label"
         [ariaLabel]="ariaLabel"
-        [surface]="surface"
         [disabled]="disabled"
         [(value)]="value"
       />
@@ -68,7 +65,6 @@ or with Signal Forms' \`[formField]\`, which fills \`disabled\`, \`errors\`, \`i
     label: 'Wrapper',
     ariaLabel: undefined,
     value: 'PEA',
-    surface: 'background',
     disabled: false,
     options: WRAPPERS,
   },
@@ -80,11 +76,6 @@ or with Signal Forms' \`[formField]\`, which fills \`disabled\`, \`errors\`, \`i
       description: 'Accessible name for the group when there is no visible `label`.',
     },
     value: { control: 'text', description: 'Selected option value. Two-way bound via `[(value)]`.' },
-    surface: {
-      control: 'inline-radio',
-      options: ['background', 'card'],
-      description: 'Fill of the unselected chips, to match the surface they sit on.',
-    },
     disabled: { control: 'boolean', description: 'Dims every chip and removes them from interaction.' },
   },
 };

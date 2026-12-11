@@ -68,66 +68,51 @@ const contrast = (a: Rgb, b: Rgb): number => {
   return (hi! + 0.05) / (lo! + 0.05);
 };
 
+const TEXT_TOKENS = [
+  '--foreground',
+  '--muted-foreground',
+  '--subtle-foreground',
+  '--positive',
+  '--negative',
+  '--stale',
+];
+
+const failuresBelow = (tokenNames: string[], min: number, surfaces: Map<string, Rgb>, scheme: Scheme): string[] =>
+  tokenNames.flatMap((token) => {
+    const color = parseColor(colorOf(token, scheme)).rgb;
+
+    return [...surfaces]
+      .map(([surface, rgb]) => ({ surface, ratio: contrast(color, rgb) }))
+      .filter(({ ratio }) => ratio < min)
+      .map(({ surface, ratio }) => `${token} on ${surface}: ${ratio.toFixed(2)}`);
+  });
+
+const opaqueGrounds = (scheme: Scheme): Map<string, Rgb> =>
+  new Map(['--background', '--card', '--elevated', '--muted'].map((g) => [g, parseColor(colorOf(g, scheme)).rgb]));
+
 describe('text contrast', () => {
-  const TEXT = ['--foreground', '--muted-foreground', '--subtle-foreground', '--positive', '--negative', '--stale'];
-  const GROUNDS = ['--background', '--card', '--elevated', '--muted'];
-
   it.each(['light', 'dark'] as const)('keeps every text token at 4.5:1 or more in %s', (scheme) => {
-    const failures: string[] = [];
+    const grounds = opaqueGrounds(scheme);
 
-    for (const text of TEXT) {
-      const foreground = parseColor(colorOf(text, scheme)).rgb;
-      const grounds = new Map<string, Rgb>(GROUNDS.map((g) => [g, parseColor(colorOf(g, scheme)).rgb]));
-
-      for (const base of ['--background', '--card']) {
-        grounds.set(`--soft over ${base}`, over(colorOf('--soft', scheme), grounds.get(base)!));
-      }
-
-      for (const [ground, rgb] of grounds) {
-        const ratio = contrast(foreground, rgb);
-
-        if (ratio < 4.5) {
-          failures.push(`${text} on ${ground}: ${ratio.toFixed(2)}`);
-        }
-      }
+    for (const base of ['--background', '--card']) {
+      grounds.set(`--soft over ${base}`, over(colorOf('--soft', scheme), grounds.get(base)!));
     }
 
-    expect(failures).toEqual([]);
+    expect(failuresBelow(TEXT_TOKENS, 4.5, grounds, scheme)).toEqual([]);
   });
 
   it.each(['light', 'dark'] as const)('keeps the secondary text distinct from the tertiary one in %s', (scheme) => {
     expect(colorOf('--muted-foreground', scheme)).not.toBe(colorOf('--subtle-foreground', scheme));
   });
-});
-
-describe('non-text contrast', () => {
-  const GROUNDS = ['--background', '--card', '--elevated', '--muted'];
 
   it.each(['light', 'dark'] as const)('keeps --control-border and --ring at 3:1 or more in %s', (scheme) => {
-    const failures: string[] = [];
-
-    for (const token of ['--control-border', '--ring']) {
-      const color = parseColor(colorOf(token, scheme)).rgb;
-
-      for (const ground of GROUNDS) {
-        const ratio = contrast(color, parseColor(colorOf(ground, scheme)).rgb);
-
-        if (ratio < 3) {
-          failures.push(`${token} on ${ground}: ${ratio.toFixed(2)}`);
-        }
-      }
-    }
-
-    expect(failures).toEqual([]);
+    expect(failuresBelow(['--control-border', '--ring'], 3, opaqueGrounds(scheme), scheme)).toEqual([]);
   });
 });
 
 const GLASS_COLOR_TOKENS = [
   '--ambient-base',
-  '--ambient-glow-1',
-  '--ambient-glow-2',
-  '--ambient-glow-3',
-  '--ambient-glow-4',
+  ...[1, 2, 3, 4].map((n) => `--ambient-glow-${n}`),
   '--glass-thin',
   '--glass-regular',
   '--glass-thick',
@@ -138,6 +123,7 @@ const GLASS_COLOR_TOKENS = [
   '--glass-rim-4',
   '--glass-light',
   '--glass-fill',
+  '--glass-thumb',
   '--glass-field',
   '--glass-field-border',
 ];
@@ -150,65 +136,44 @@ const glassSurfaces = (scheme: Scheme): Map<string, Rgb> => {
     grounds.set(`--ambient-glow-${n}`, over(colorOf(`--ambient-glow-${n}`, scheme), base));
   }
 
-  const surfaces = new Map<string, Rgb>();
+  const surfaces = new Map<string, Rgb>(grounds);
+  const fill = colorOf('--glass-fill', scheme);
+  const soft = colorOf('--soft', scheme);
 
   for (const [ground, rgb] of grounds) {
-    for (const material of ['--glass-thin', '--glass-regular', '--glass-thick']) {
+    const thin = over(colorOf('--glass-thin', scheme), rgb);
+    const filled = over(fill, thin);
+
+    for (const material of ['--glass-regular', '--glass-thick']) {
       surfaces.set(`${material} over ${ground}`, over(colorOf(material, scheme), rgb));
     }
 
-    surfaces.set(
-      `--glass-fill over --glass-thin over ${ground}`,
-      over(colorOf('--glass-fill', scheme), over(colorOf('--glass-thin', scheme), rgb)),
-    );
+    surfaces.set(`--glass-thin over ${ground}`, thin);
+    surfaces.set(`--glass-fill over ${ground}`, over(fill, rgb));
+    surfaces.set(`--glass-fill over --glass-thin over ${ground}`, filled);
+    surfaces.set(`--soft over --glass-thin over ${ground}`, over(soft, thin));
+    surfaces.set(`--soft over --glass-fill over --glass-thin over ${ground}`, over(soft, filled));
   }
 
   return surfaces;
 };
 
 describe('glass contrast', () => {
-  const TEXT = ['--foreground', '--muted-foreground', '--subtle-foreground', '--positive', '--negative', '--stale'];
-
   it.each(['light', 'dark'] as const)(
-    'keeps every text token at 4.5:1 on every material over the worst ground in %s',
+    'keeps every text token at 4.5:1 on the ground and every material over the worst ground in %s',
     (scheme) => {
-      const failures: string[] = [];
-      const surfaces = glassSurfaces(scheme);
-
-      for (const text of TEXT) {
-        const foreground = parseColor(colorOf(text, scheme)).rgb;
-
-        for (const [surface, rgb] of surfaces) {
-          const ratio = contrast(foreground, rgb);
-
-          if (ratio < 4.5) {
-            failures.push(`${text} on ${surface}: ${ratio.toFixed(2)}`);
-          }
-        }
-      }
-
-      expect(failures).toEqual([]);
+      expect(failuresBelow(TEXT_TOKENS, 4.5, glassSurfaces(scheme), scheme)).toEqual([]);
     },
   );
 
-  it.each(['light', 'dark'] as const)('keeps --control-border and --ring at 3:1 on every material in %s', (scheme) => {
-    const failures: string[] = [];
-    const surfaces = glassSurfaces(scheme);
+  it.each(['light', 'dark'] as const)(
+    'keeps --control-border and --ring at 3:1 on the ground and every material in %s',
+    (scheme) => {
+      const boundaries = new Map([...glassSurfaces(scheme)].filter(([name]) => !name.startsWith('--soft')));
 
-    for (const token of ['--control-border', '--ring']) {
-      const color = parseColor(colorOf(token, scheme)).rgb;
-
-      for (const [surface, rgb] of surfaces) {
-        const ratio = contrast(color, rgb);
-
-        if (ratio < 3) {
-          failures.push(`${token} on ${surface}: ${ratio.toFixed(2)}`);
-        }
-      }
-    }
-
-    expect(failures).toEqual([]);
-  });
+      expect(failuresBelow(['--control-border', '--ring'], 3, boundaries, scheme)).toEqual([]);
+    },
+  );
 
   it('declares every glass and ambient token with a light and a dark value', () => {
     for (const token of GLASS_COLOR_TOKENS) {

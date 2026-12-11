@@ -18,7 +18,7 @@ const PALETTE = {
     elevated: '#101111',
     border: '#242726',
     controlBorder: '#7d8482',
-    mutedForeground: '#a4a9a7',
+    mutedForeground: '#bdc1c0',
     primary: '#f2f4f3',
   },
 } as const;

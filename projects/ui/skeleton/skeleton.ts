@@ -8,7 +8,7 @@ const LAST_LINE_WIDTH = '62%';
 
 const PULSE_ANIMATION = 'cairn-pulse var(--pulse-duration) var(--ease-out) infinite alternate';
 
-const BAR_CLASSES = 'block rounded-control bg-(--muted)';
+const BAR_CLASSES = 'block rounded-control glass-fill';
 
 /**
  * Decorative, pulsing placeholder for content that is still loading.
@@ -34,10 +34,10 @@ const BAR_CLASSES = 'block rounded-control bg-(--muted)';
         </span>
       }
       @case ('chart') {
-        <span class="rounded-control min-h-50 w-full flex-1 bg-(--muted)" [style.animation]="animation"></span>
+        <span class="rounded-control glass-fill min-h-50 w-full flex-1" [style.animation]="animation"></span>
       }
       @case ('dot') {
-        <span class="rounded-pill size-3 bg-(--muted)" [style.animation]="animation"></span>
+        <span class="rounded-pill glass-fill size-3" [style.animation]="animation"></span>
       }
       @case ('ring') {
         <svg
@@ -47,7 +47,14 @@ const BAR_CLASSES = 'block rounded-control bg-(--muted)';
           [style.height.px]="size()"
           [style.width.px]="size()"
         >
-          <circle class="stroke-(--muted)" cx="100" cy="100" fill="none" r="78" stroke-width="30" />
+          <circle
+            class="stroke-(--glass-fill) [@media(prefers-contrast:more)]:stroke-(--border)"
+            cx="100"
+            cy="100"
+            fill="none"
+            r="78"
+            stroke-width="30"
+          />
         </svg>
       }
       @default {

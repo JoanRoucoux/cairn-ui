@@ -32,7 +32,7 @@ const TONE_CLASSES: Record<MeterTone, string> = {
   selector: 'ui-meter',
   template: `
     <div
-      class="rounded-pill w-full overflow-hidden bg-(--muted) forced-colors:border"
+      class="rounded-pill glass-fill w-full overflow-hidden forced-colors:border"
       role="meter"
       [attr.aria-label]="label()"
       [attr.aria-valuemax]="1"

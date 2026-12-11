@@ -60,16 +60,10 @@ describe('UiChoiceChips', () => {
 
     expect(screen.getByRole('radio', { name: 'CTO' })).toHaveClass('bg-(--primary)', 'text-(--primary-foreground)');
     expect(screen.getByRole('radio', { name: 'PEA' })).toHaveClass(
-      'bg-(--background)',
+      'glass-field',
       'text-(--foreground)',
       'shadow-[inset_0_0_0_1px_var(--control-border)]',
     );
-  });
-
-  it('paints unselected chips on the card surface when asked', async () => {
-    await renderChips('cto', 'surface="card"');
-
-    expect(screen.getByRole('radio', { name: 'PEA' })).toHaveClass('bg-(--card)');
   });
 
   it('sizes chips 40px on touch and 32px with a fine pointer, label weight 500, pill radius', async () => {

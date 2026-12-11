@@ -182,27 +182,27 @@ export const Search: Story = {
       <div class="flex max-w-sm flex-col gap-6">
         <ui-field label="Search holdings" labelHidden>
           ${SEARCH_ICON}
-          <input uiInput surface="card" type="search" placeholder="Search holdings" />
+          <input uiInput type="search" placeholder="Search holdings" />
         </ui-field>
         <ui-field label="Search holdings (filled)" labelHidden>
           ${SEARCH_ICON}
-          <input uiInput surface="card" type="search" value="msci world" />
+          <input uiInput type="search" value="msci world" />
         </ui-field>
         <ui-field label="Search holdings (focus)" labelHidden>
           ${SEARCH_ICON}
-          <input uiInput surface="card" type="search" placeholder="Search holdings" data-story-focus />
+          <input uiInput type="search" placeholder="Search holdings" data-story-focus />
         </ui-field>
         <ui-field label="Search holdings (disabled)" labelHidden>
           ${SEARCH_ICON}
-          <input uiInput surface="card" type="search" placeholder="Search holdings" disabled />
+          <input uiInput type="search" placeholder="Search holdings" disabled />
         </ui-field>
         <ui-field label="Search holdings (error)" labelHidden error="Enter at least 3 characters.">
           ${SEARCH_ICON}
-          <input uiInput surface="card" type="search" value="ms" />
+          <input uiInput type="search" value="ms" />
         </ui-field>
         <ui-field label="Search holdings (compact)" labelHidden>
           ${SEARCH_ICON}
-          <input uiInput surface="card" [size]="'sm'" type="search" placeholder="Search holdings" />
+          <input uiInput [size]="'sm'" type="search" placeholder="Search holdings" />
         </ui-field>
       </div>
     `,
@@ -233,10 +233,10 @@ export const SignIn: Story = {
     template: `
       <div class="flex max-w-sm flex-col gap-4">
         <ui-field label="Username">
-          <input uiInput surface="card" size="xl" value="alex" />
+          <input uiInput size="xl" value="alex" />
         </ui-field>
         <ui-field label="Password" invalid>
-          <input uiInput surface="card" size="xl" type="password" value="password" />
+          <input uiInput size="xl" type="password" value="password" />
           <button uiFieldTrailing type="button" aria-label="Show the password" aria-pressed="false">${EYE_ICON}</button>
         </ui-field>
       </div>

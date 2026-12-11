@@ -45,7 +45,7 @@ const UNSELECTED_CLASSES = 'text-(--muted-foreground) hover:text-(--foreground)'
         }}</span>
       }
       <div
-        class="rounded-control relative grid bg-(--muted) p-0.5 forced-colors:border"
+        class="rounded-control glass-fill relative grid p-0.5 forced-colors:border"
         role="radiogroup"
         [attr.aria-label]="showLabel() ? null : label()"
         [attr.aria-labelledby]="showLabel() ? labelId : null"
@@ -54,7 +54,7 @@ const UNSELECTED_CLASSES = 'text-(--muted-foreground) hover:text-(--foreground)'
         @if (thumbIndex(); as index) {
           <span
             aria-hidden="true"
-            class="absolute top-0.5 bottom-0.5 left-0.5 rounded-[calc(var(--radius-control)-2px)] bg-(--card) shadow-[0_1px_2px_rgb(0_0_0/0.08),inset_0_0_0_1px_var(--control-border)] transition-transform duration-(--duration-fast) ease-out motion-reduce:transition-none forced-colors:bg-[color:Highlight] forced-colors:forced-color-adjust-none"
+            class="absolute top-0.5 bottom-0.5 left-0.5 rounded-[calc(var(--radius-control)-2px)] bg-(--glass-thumb) shadow-[0_1px_3px_rgb(0_0_0/0.12),inset_0_1px_0_var(--glass-light),inset_0_0_0_1px_var(--control-border)] transition-transform duration-(--duration-fast) ease-out motion-reduce:transition-none forced-colors:bg-[color:Highlight] forced-colors:forced-color-adjust-none"
             data-thumb
             [style.transform]="'translateX(' + (index - 1) * 100 + '%)'"
             [style.width]="'calc((100% - 4px) / ' + options().length + ')'"

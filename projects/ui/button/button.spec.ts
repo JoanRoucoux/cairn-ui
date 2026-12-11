@@ -132,9 +132,30 @@ describe('UiButton', () => {
     expect(screen.getByRole('link', { name: 'Export' })).toBeInTheDocument();
   });
 
+  it('draws every variant as a pill', async () => {
+    await render('<button ui-button>Save</button>', { imports: [UiButton] });
+
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveClass('rounded-pill');
+    expect(screen.getByRole('button', { name: 'Save' })).not.toHaveClass('rounded-control');
+  });
+
+  it('fills the outline variant with the glass fill, keeps its 3:1 boundary and never blurs', async () => {
+    await render('<button ui-button variant="outline">Save</button>', { imports: [UiButton] });
+    const button = screen.getByRole('button', { name: 'Save' });
+
+    expect(button).toHaveClass(
+      'glass-fill',
+      'shadow-[inset_0_0_0_1px_var(--control-border)]',
+      'hover:bg-[image:linear-gradient(var(--soft),var(--soft))]',
+      'active:bg-[image:linear-gradient(var(--soft),var(--soft))]',
+    );
+    expect(button).not.toHaveClass('bg-(--card)', 'hover:bg-(--glow)', 'active:bg-(--soft)');
+    expect(button.className).not.toContain('backdrop');
+    expect(button.className).not.toContain('glass-thin');
+  });
+
   it.each<[ButtonVariant, string]>([
     ['primary', 'hover:bg-(--primary-to)'],
-    ['outline', 'active:bg-(--soft)'],
     ['ghost', 'active:bg-(--soft)'],
   ])('moves the %s variant to its own hover or press color', async (variant, expectedClass) => {
     await render('<button ui-button [variant]="variant">Save</button>', {

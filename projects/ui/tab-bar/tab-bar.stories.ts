@@ -20,7 +20,7 @@ const meta: Meta = {
     docs: {
       description: {
         component: `Bottom navigation bar shown below \`64rem\`: a 62px regular glass pill, fixed 26px from each side and
-24px above \`env(safe-area-inset-bottom)\`, over a scroll edge fade to the ambient base. The active tab
+24px above \`env(safe-area-inset-bottom)\`, over a full width scroll edge fade to the ambient ground. The active tab
 sits on a glass fill pill. \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
 
 The bar positions itself and the app pads the page content by the height it occupies so nothing hides
@@ -85,9 +85,15 @@ export const FloatsAboveThePhoneEdge: Story = {
   }),
   play: async ({ canvasElement }) => {
     const rect = canvasElement.querySelector('nav')!.getBoundingClientRect();
+    const pill = canvasElement.querySelector('[data-tab-bar-pill]')!.getBoundingClientRect();
+    const fade = canvasElement.querySelector('[data-tab-bar-fade]')!.getBoundingClientRect();
 
     await expect(window.innerWidth - rect.width).toBeGreaterThanOrEqual(52);
     await expect(window.innerHeight - rect.bottom).toBeGreaterThanOrEqual(24);
+    await expect(pill.height).toBe(62);
+    await expect(fade.left).toBe(0);
+    await expect(fade.width).toBeGreaterThanOrEqual(rect.width + 52);
+    await expect(fade.bottom).toBe(window.innerHeight);
   },
 };
 

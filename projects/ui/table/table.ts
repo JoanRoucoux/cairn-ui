@@ -53,7 +53,9 @@ export class UiTable {
     [
       'w-full border-separate border-spacing-0',
       ROW_CLASSES[this.row()],
-      this.rule() ? '[--table-rule:inset_0_-1px_0_var(--hairline)]' : '[--table-rule:none]',
+      this.rule()
+        ? '[--table-rule:inset_0_-1px_0_var(--glass-fill)] [@media(prefers-contrast:more)]:[--table-rule:inset_0_-1px_0_var(--border)]'
+        : '[--table-rule:none]',
       this.spaced() ? '[--table-head-gap:0.25rem]' : '[--table-head-gap:0px]',
     ].join(' '),
   );

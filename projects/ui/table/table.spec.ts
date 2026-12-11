@@ -237,7 +237,8 @@ describe('UiTable options', () => {
 
     expect(screen.getByRole('table')).toHaveClass(
       '[--table-row:3rem]',
-      '[--table-rule:inset_0_-1px_0_var(--hairline)]',
+      '[--table-rule:inset_0_-1px_0_var(--glass-fill)]',
+      '[@media(prefers-contrast:more)]:[--table-rule:inset_0_-1px_0_var(--border)]',
     );
     expect(screen.getByRole('table')).toHaveClass('[--table-head-gap:0px]');
   });

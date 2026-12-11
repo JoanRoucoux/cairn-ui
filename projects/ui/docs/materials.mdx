@@ -10,20 +10,20 @@ together, and carries its own opaque fallback.
 
 ## The three thicknesses
 
-| Utility         | Blur token             | Use it for                                                  |
-| --------------- | ---------------------- | ----------------------------------------------------------- |
-| `glass-thin`    | `--glass-blur-thin`    | Cards and panels that sit on the ground                     |
-| `glass-regular` | `--glass-blur-regular` | Floating chrome: the sidebar, the tab bar, menus            |
-| `glass-thick`   | `--glass-blur-thick`   | Dialogs, sheets and pickers, which need the most legibility |
+| Utility         | Blur token             | Use it for                                                         |
+| --------------- | ---------------------- | ------------------------------------------------------------------ |
+| `glass-thin`    | `--glass-blur-thin`    | Cards and panels that sit on the ground                            |
+| `glass-regular` | `--glass-blur-regular` | Floating chrome: the sidebar, the tab bar, the action bar          |
+| `glass-thick`   | `--glass-blur-thick`   | Dialogs, sheets, menus and pickers, which need the most legibility |
 
 ## Inside a glass surface
 
 One blur level per stack: a control inside a glass surface never blurs again. Use a tinted fill instead.
 
-| Utility       | Use it for                                            |
-| ------------- | ----------------------------------------------------- |
-| `glass-fill`  | Segmented tracks, chips, meters, rows and table hover |
-| `glass-field` | Inputs, selects and other text fields                 |
+| Utility       | Use it for                                                                |
+| ------------- | ------------------------------------------------------------------------- |
+| `glass-fill`  | Segmented tracks, meters, skeletons, alerts, inset cards and row dividers |
+| `glass-field` | Inputs, selects, chips and other text fields                              |
 
 ## Opaque fallback
 
@@ -41,3 +41,5 @@ unsupported. The blur is removed and the border becomes `--border`.
 | `bg-ambient`    | `--background` |
 
 `backdrop-filter` is never animated or transitioned: it is too costly to repaint.
+
+Never nest a default `ui-card` (blurred) inside a dialog, drawer, sidebar or any other glass surface: use the `inset` or `elevated` variant there, which tint without blurring. A top layer over a top layer (a picker or a menu over a dialog) is the same stack as a dialog over cards, and is acceptable.

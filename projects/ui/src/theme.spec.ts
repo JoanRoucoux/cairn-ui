@@ -70,6 +70,17 @@ describe('theme utilities', () => {
     }
   });
 
+  it('pins the bg-ambient layer to the large viewport height so a collapsing toolbar never resizes it', () => {
+    const body = utility('bg-ambient');
+
+    expect(body).toContain('position: fixed');
+    expect(body).toContain('top: 0');
+    expect(body).toContain('left: 0');
+    expect(body).toContain('right: 0');
+    expect(body).toContain('height: 100lvh');
+    expect(body).not.toContain('inset: 0');
+  });
+
   it('never animates or transitions backdrop-filter', () => {
     const transitions = theme.match(/transition[^;]*;/g) ?? [];
 
