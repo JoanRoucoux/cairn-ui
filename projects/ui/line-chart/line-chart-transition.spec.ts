@@ -108,6 +108,48 @@ describe('UiLineChart range transition', () => {
     expect(fixture.nativeElement.querySelector('[data-chart-line]')).toHaveAttribute('d', targetLine.getAttribute('d'));
   });
 
+  it('redraws the area with the line on every frame and settles on the exact target area', async () => {
+    globalThis.matchMedia = vi.fn().mockReturnValue(mediaQuery(false)) as unknown as typeof matchMedia;
+    const short: ChartPoint[] = [
+      { t: 0, v: 100 },
+      { t: 1, v: 200 },
+    ];
+    const long: ChartPoint[] = [
+      { t: 0, v: 100 },
+      { t: 1, v: 150 },
+      { t: 2, v: 400 },
+    ];
+    const dateNowSpy = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    const { fixture, rerender } = await render(`<ui-line-chart label="x" area [points]="points" />`, {
+      imports: [UiLineChart],
+      componentProperties: { points: short },
+    });
+    const root: HTMLElement = fixture.nativeElement;
+
+    await rerender({ componentProperties: { points: long } });
+    flushFrame(1100);
+
+    const midLine = root.querySelector('[data-chart-line]')!.getAttribute('d')!;
+    const midArea = root.querySelector('[data-chart-area]')!.getAttribute('d')!;
+
+    expect(midArea.startsWith(`${midLine} L`)).toBe(true);
+
+    flushFrame(1260);
+    fixture.detectChanges();
+    dateNowSpy.mockRestore();
+
+    TestBed.resetTestingModule();
+    const target = await render(`<ui-line-chart label="x" area [points]="points" />`, {
+      imports: [UiLineChart],
+      componentProperties: { points: long },
+    });
+
+    expect(root.querySelector('[data-chart-area]')).toHaveAttribute(
+      'd',
+      target.fixture.nativeElement.querySelector('[data-chart-area]').getAttribute('d'),
+    );
+  });
+
   it('skips the animation under prefers-reduced-motion', async () => {
     globalThis.matchMedia = vi.fn().mockReturnValue(mediaQuery(true)) as unknown as typeof matchMedia;
     const short: ChartPoint[] = [

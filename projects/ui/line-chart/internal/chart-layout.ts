@@ -30,6 +30,13 @@ export const tooltipPlacement = (ratio: number): string => {
   return `left: calc(${ratio * 100}% ${flipped ? '-' : '+'} ${TOOLTIP_OFFSET}px); transform: ${flipped ? 'translateX(-100%)' : 'none'}`;
 };
 
+export const dateCaptionStyle = (x: number, captionWidth: number, boxWidth: number): string => {
+  const half = captionWidth / 2;
+  const centre = Math.min(Math.max(x, half), Math.max(boxWidth - half, half));
+
+  return `left: ${(centre / boxWidth) * 100}%; transform: translateX(-50%)`;
+};
+
 export const deltaTone = (delta: number): string =>
   delta > 0 ? 'text-(--positive)' : delta < 0 ? 'text-(--negative)' : 'text-(--muted-foreground)';
 
@@ -47,8 +54,10 @@ export const parseAxisTicks = (value: AxisTicks | string): AxisTicks =>
 
 const resolveGap = (gap: number | 'auto', wide: boolean): number => (gap === 'auto' ? (wide ? 16 : 12) : gap);
 
-const resolveTooltip = (size: TooltipSize | 'auto', wide: boolean): TooltipSize =>
-  size === 'auto' ? (wide ? 'large' : 'compact') : size;
+const resolveTooltip = (size: TooltipSize | 'auto' | 'date', wide: boolean): TooltipSize =>
+  size === 'auto' ? (wide ? 'large' : 'compact') : size === 'date' ? 'compact' : size;
 
-export const tooltipClassesFor = (size: TooltipSize | 'auto', wide: boolean): (typeof TOOLTIP_CLASSES)[TooltipSize] =>
-  TOOLTIP_CLASSES[resolveTooltip(size, wide)];
+export const tooltipClassesFor = (
+  size: TooltipSize | 'auto' | 'date',
+  wide: boolean,
+): (typeof TOOLTIP_CLASSES)[TooltipSize] => TOOLTIP_CLASSES[resolveTooltip(size, wide)];
