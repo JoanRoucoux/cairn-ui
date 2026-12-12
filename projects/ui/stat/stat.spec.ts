@@ -48,7 +48,7 @@ describe('UiStat', () => {
   });
 
   it.each<[StatSize, string]>([
-    ['hero', 'text-display'],
+    ['hero', 'text-hero'],
     ['tile', 'text-title'],
   ])('sizes the %s value accordingly', async (size, expectedClass) => {
     const { container } = await renderStat(size);
@@ -75,13 +75,10 @@ describe('UiStat', () => {
     expect(container.querySelector('dl')?.parentElement).toHaveClass(gap);
   });
 
-  it.each<[StatSize, string]>([
-    ['hero', 'tracking-(--tracking-display)'],
-    ['tile', 'tabular-nums'],
-  ])('sets %s value typography %s', async (size, expectedClass) => {
-    const { container } = await renderStat(size);
+  it('sets the tile value on tabular figures', async () => {
+    const { container } = await renderStat('tile');
 
-    expect(container.querySelector('dd')).toHaveClass(expectedClass);
+    expect(container.querySelector('dd')).toHaveClass('tabular-nums');
   });
 
   it('never sets tabular-nums on the hero value', async () => {

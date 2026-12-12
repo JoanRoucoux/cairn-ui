@@ -1,4 +1,4 @@
-import { formatAmount } from './format-amount';
+import { formatAmount, splitAmount } from './format-amount';
 
 const EUR = { locale: 'fr-FR', currency: 'EUR' };
 const nbsp = ' ';
@@ -42,5 +42,20 @@ describe('formatAmount', () => {
 
   it('follows the locale', () => {
     expect(formatAmount(1234.5, { locale: 'en-US', currency: 'EUR' })).toBe(`${euro}1,234.50`);
+  });
+});
+
+describe('splitAmount', () => {
+  it('cuts at the decimal separator and keeps the currency in the tail', () => {
+    expect(splitAmount(100885.14, EUR)).toEqual({ head: `100${groupSeparator}885`, tail: `,14${nbsp}${euro}` });
+  });
+
+  it('keeps a leading currency in the head', () => {
+    expect(splitAmount(100885.14, { locale: 'en-US', currency: 'USD' })).toEqual({ head: '$100,885', tail: '.14' });
+  });
+
+  it('returns null for a missing value or nothing to set apart', () => {
+    expect(splitAmount(null, EUR)).toBeNull();
+    expect(splitAmount(1204, { locale: 'en-US', currency: 'USD', fractionDigits: 0 })).toBeNull();
   });
 });
