@@ -151,7 +151,7 @@ describe('UiButton', () => {
     );
     expect(button).not.toHaveClass('bg-(--card)', 'hover:bg-(--glow)', 'active:bg-(--soft)');
     expect(button.className).not.toContain('backdrop');
-    expect(button.className).not.toContain('glass-thin');
+    expect(button.className).not.toContain('surface-card');
   });
 
   it.each<[ButtonVariant, string]>([

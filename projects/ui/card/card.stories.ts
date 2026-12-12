@@ -73,7 +73,7 @@ const meta: Meta<CardArgs> = {
       control: 'inline-radio',
       options: [...CARD_BORDERS],
       description:
-        'Inset 1px ring on the `elevated` and `inset` variants. The `default` card is thin glass and draws its own rim, so it ignores this. `auto` follows the variant: `hairline` for `elevated`, `none` for `inset`.',
+        'Inset 1px ring on the `elevated` and `inset` variants. The `default` card is solid and draws `--card-border` itself, so it ignores this. `auto` follows the variant: `hairline` for `elevated`, `none` for `inset`.',
     },
     padding: {
       control: 'select',

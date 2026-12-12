@@ -4,21 +4,24 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Materials
 
-Surfaces are frosted glass over a fixed, monochrome ambient light (`bg-ambient`, drawn from `--ambient` on a
-`--ambient-base` ground). Each material is a Tailwind utility that sets its fill, its rim, its blur and its shadow
-together, and carries its own opaque fallback.
+Content is solid. Glass is kept for the surfaces that float above it: the chrome (tab bar, action bar, top bar) and the
+sheets (dialog, drawer, menu, select picker). Both sit over a flat, monochrome ground (`bg-ambient`, drawn from
+`--ambient` on a `--ambient-base`). Each material is a Tailwind utility that sets its fill, its border, its blur and
+its shadow together, and carries its own opaque fallback.
 
-## The three thicknesses
+## Surfaces
 
-| Utility         | Blur token             | Use it for                                                         |
-| --------------- | ---------------------- | ------------------------------------------------------------------ |
-| `glass-thin`    | `--glass-blur-thin`    | Cards and panels that sit on the ground                            |
-| `glass-regular` | `--glass-blur-regular` | Floating chrome: the sidebar, the tab bar, the action bar          |
-| `glass-thick`   | `--glass-blur-thick`   | Dialogs, sheets, menus and pickers, which need the most legibility |
+| Utility         | Token it blurs with    | Use it for                                                                     |
+| --------------- | ---------------------- | ------------------------------------------------------------------------------ |
+| `surface-card`  | none                   | Content cards: `--card`, `--card-border` and `--card-shadow`                   |
+| `surface-rail`  | none                   | The side rail: `--rail` with a right border `--rail-border`                    |
+| `glass-regular` | `--glass-blur-regular` | The chrome that floats above content: the tab bar, the action bar, the top bar |
+| `glass-thick`   | `--glass-blur-thick`   | Dialogs, drawers, menus and pickers, which need the most legibility            |
+
+A screen holds at most two blur layers in the same stack. A control inside a glass surface never blurs again: it uses
+a tinted fill instead.
 
 ## Inside a glass surface
-
-One blur level per stack: a control inside a glass surface never blurs again. Use a tinted fill instead.
 
 | Utility       | Use it for                                                                |
 | ------------- | ------------------------------------------------------------------------- |
@@ -27,13 +30,13 @@ One blur level per stack: a control inside a glass surface never blurs again. Us
 
 ## Opaque fallback
 
-Every `glass-*` utility and `bg-ambient` becomes opaque under `prefers-reduced-transparency: reduce`,
-`prefers-contrast: more` and `forced-colors: active`. The glass utilities also fall back where `backdrop-filter` is
-unsupported. The blur is removed and the border becomes `--border`.
+`glass-regular`, `glass-thick`, `glass-fill`, `glass-field` and `bg-ambient` become opaque under
+`prefers-reduced-transparency: reduce`, `prefers-contrast: more` and `forced-colors: active`. The glass utilities also
+fall back where `backdrop-filter` is unsupported. The blur is removed and the border becomes `--border`.
+`surface-card` keeps its border in forced colors, drawn in `CanvasText`.
 
 | Utility         | Opaque twin    |
 | --------------- | -------------- |
-| `glass-thin`    | `--card`       |
 | `glass-regular` | `--background` |
 | `glass-thick`   | `--card`       |
 | `glass-fill`    | `--muted`      |
@@ -42,4 +45,4 @@ unsupported. The blur is removed and the border becomes `--border`.
 
 `backdrop-filter` is never animated or transitioned: it is too costly to repaint.
 
-Never nest a default `ui-card` (blurred) inside a dialog, drawer, sidebar or any other glass surface: use the `inset` or `elevated` variant there, which tint without blurring. A top layer over a top layer (a picker or a menu over a dialog) is the same stack as a dialog over cards, and is acceptable.
+A dialog, drawer, menu or picker over a glass surface is the same stack as a sheet over the chrome, and is acceptable.
