@@ -62,17 +62,115 @@ describe('UiTabBar', () => {
     expect(fade?.nextElementSibling).toBe(container.querySelector('[data-tab-bar-pill]'));
   });
 
-  it('gives the active tab a glass fill pill and keeps its forced colors indicator', async () => {
+  it('keeps the active tab free of any fill and keeps its forced colors indicator', async () => {
     await render(template, { imports: [UiTabBar, UiTab] });
 
     const active = screen.getByRole('link', { name: 'Portfolio' });
     expect(active).toHaveClass(
-      'glass-fill',
-      'rounded-pill',
-      'forced-colors:bg-transparent!',
+      'relative',
+      'forced-colors:forced-color-adjust-none',
       'forced-colors:text-[color:Highlight]',
+      'forced-colors:underline',
     );
-    expect(screen.getByRole('link', { name: 'Holdings' })).not.toHaveClass('glass-fill');
+    expect(active).not.toHaveClass('glass-fill');
+    expect(active).not.toHaveClass('rounded-pill');
+  });
+
+  describe('thumb', () => {
+    const tabs = (active: number | null): string =>
+      `<nav ui-tab-bar>${[0, 1, 2, 3].map((i) => `<a ui-tab href="#" [active]="${active === i}">Tab ${i}</a>`).join('')}</nav>`;
+
+    it.each([0, 1, 2, 3])('slides to index %i over four tabs', async (index) => {
+      const { container } = await render(tabs(index), { imports: [UiTabBar, UiTab] });
+
+      const thumb = container.querySelector('[data-tab-bar-thumb]') as HTMLElement;
+      expect(thumb.style.transform).toBe(`translateX(${index * 100}%)`);
+      expect(thumb.style.width).toBe('calc(25% - 2px)');
+    });
+
+    it('is absent when no tab is active', async () => {
+      const { container } = await render(tabs(null), { imports: [UiTabBar, UiTab] });
+
+      expect(container.querySelector('[data-tab-bar-thumb]')).toBeNull();
+    });
+
+    it('is a glass fill pill that transitions only its transform, inside the pill that carries the glass', async () => {
+      const { container } = await render(template, { imports: [UiTabBar, UiTab] });
+
+      const thumb = container.querySelector('[data-tab-bar-thumb]') as HTMLElement;
+      const pill = container.querySelector('[data-tab-bar-pill]') as HTMLElement;
+      expect(thumb).toHaveAttribute('aria-hidden', 'true');
+      expect(thumb).toHaveClass(
+        'absolute',
+        'top-1',
+        'bottom-1',
+        'left-1',
+        'glass-fill',
+        'rounded-pill',
+        'transition-transform',
+        'duration-(--duration-base)',
+        'ease-(--ease-out)',
+        'motion-reduce:transition-none',
+      );
+      expect(thumb).not.toHaveClass('glass-regular');
+      expect(pill).toContainElement(thumb);
+      expect(thumb).not.toBe(pill);
+      expect(thumb.nextElementSibling).toBe(screen.getByRole('link', { name: 'Portfolio' }));
+    });
+
+    it('follows the active tab when it changes', async () => {
+      const { container, rerender } = await render(
+        `<nav ui-tab-bar><a ui-tab href="#" [active]="current === 0">A</a><a ui-tab href="#" [active]="current === 1">B</a></nav>`,
+        { imports: [UiTabBar, UiTab], componentProperties: { current: 0 } },
+      );
+
+      await rerender({ componentProperties: { current: 1 } });
+
+      expect((container.querySelector('[data-tab-bar-thumb]') as HTMLElement).style.transform).toBe('translateX(100%)');
+    });
+  });
+
+  describe('icon slots', () => {
+    it('projects each icon into its own slot', async () => {
+      const { container } = await render(
+        '<a ui-tab active href="#"><svg tabIcon id="o"></svg><svg tabIconActive id="f"></svg>Home</a>',
+        { imports: [UiTab] },
+      );
+
+      expect(container.querySelector('[data-tab-icon] #o')).not.toBeNull();
+      expect(container.querySelector('[data-tab-icon-active] #f')).not.toBeNull();
+    });
+
+    it('hides the active icon while inactive', async () => {
+      const { container } = await render('<a ui-tab href="#"><svg tabIcon></svg><svg tabIconActive></svg>Home</a>', {
+        imports: [UiTab],
+      });
+
+      expect(container.querySelector('[data-tab-icon-active]')).toHaveClass('hidden');
+      expect(container.querySelector('[data-tab-icon]')).not.toHaveClass('hidden');
+    });
+
+    it('shows the active icon and hides the plain one only when an active icon is projected', async () => {
+      const { container } = await render(
+        '<a ui-tab active href="#"><svg tabIcon></svg><svg tabIconActive></svg>Home</a>',
+        { imports: [UiTab] },
+      );
+
+      expect(container.querySelector('[data-tab-icon-active]')).not.toHaveClass('hidden');
+      expect(container.querySelector('[data-tab-icon-active]')).toHaveClass('empty:hidden');
+      expect(container.querySelector('[data-tab-icon]')).toHaveClass(
+        'has-[+[data-tab-icon-active]:not(:empty)]:hidden',
+      );
+    });
+
+    it('leaves the active slot empty without an active icon, so the plain icon stays', async () => {
+      const { container } = await render('<a ui-tab active href="#"><svg tabIcon></svg>Home</a>', {
+        imports: [UiTab],
+      });
+
+      expect(container.querySelector('[data-tab-icon-active]')).toBeEmptyDOMElement();
+      expect(container.querySelector('[data-tab-icon] svg')).not.toBeNull();
+    });
   });
 
   it('scales a tab on press at the press duration', async () => {

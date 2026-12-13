@@ -23,6 +23,7 @@ export const config: SheriffConfig = {
     'component:button': ['component:motion'],
     'component:nav-item': ['component:motion'],
     'component:segmented': ['component:motion'],
+    'component:tab-bar': ['component:motion'],
     'component:switch': ['component:motion'],
     'component:table': ['component:motion'],
     'component:alert': ['component:announcer'],

@@ -3,8 +3,11 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import { UiTab, UiTabBar } from './tab-bar';
 
-const ICON = (path: string): string =>
-  `<svg tabIcon width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+const ICON = (path: string, slot = 'tabIcon', fill = 'none'): string =>
+  `<svg ${slot} width="24" height="24" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+
+const HOME =
+  '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>';
 
 const PHONE = {
   globals: { viewport: { value: '390x600', isRotated: false } },
@@ -20,8 +23,8 @@ const meta: Meta = {
     docs: {
       description: {
         component: `Bottom navigation bar shown below \`64rem\`: a 62px regular glass pill, fixed 26px from each side and
-24px above \`env(safe-area-inset-bottom)\`, over a full width scroll edge fade to the ambient ground. The active tab
-sits on a glass fill pill. \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
+24px above \`env(safe-area-inset-bottom)\`, over a full width scroll edge fade to the ambient ground. One glass fill thumb
+slides under the active tab. An optional \`[tabIconActive]\` icon replaces the \`[tabIcon]\` one while its tab is active (a filled symbol for the current destination). \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
 
 The bar positions itself and the app pads the page content by the height it occupies so nothing hides
 behind it. While it is on the page the bar publishes that height (86px plus the safe area) as
@@ -51,7 +54,8 @@ restating it; \`ui-action-bar\` and \`ui-toaster\` sit above it.
     template: `
       <div class="relative h-[140px] w-[390px] overflow-hidden rounded-[12px] shadow-[0_0_0_1px_var(--border)]" style="transform: translateZ(0)"><nav ui-tab-bar>
         <a ui-tab active href="#">
-          ${ICON('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>')}
+          ${ICON(HOME)}
+          ${ICON(HOME, 'tabIconActive', 'currentColor')}
           Portfolio
         </a>
         <a ui-tab href="#">
@@ -97,9 +101,9 @@ export const FloatsAboveThePhoneEdge: Story = {
   },
 };
 
-export const ActiveChangeIsImmediate: Story = {
+export const ThumbSlidesToTheActiveTab: Story = {
   tags: ['!dev', '!autodocs'],
-  name: 'Switching the active tab is immediate',
+  name: 'The thumb slides under the active tab',
   render: () => ({
     props: { current: 'portfolio' },
     template: `
@@ -113,17 +117,27 @@ export const ActiveChangeIsImmediate: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const nav = canvasElement.querySelector('nav')!;
+    const thumb = (): HTMLElement => canvasElement.querySelector<HTMLElement>('[data-tab-bar-thumb]')!;
     const runs: string[] = [];
     const record = (event: Event): void => {
       runs.push((event as TransitionEvent).propertyName);
     };
 
+    await expect(thumb().getBoundingClientRect().left).toBe(
+      canvas.getByRole('link', { name: 'Portfolio' }).getBoundingClientRect().left,
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 100));
     nav.addEventListener('transitionrun', record);
     await userEvent.click(canvas.getByRole('button', { name: 'Navigate' }));
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => setTimeout(resolve, 400));
     nav.removeEventListener('transitionrun', record);
 
     await expect(canvas.getByRole('link', { name: 'Holdings' })).toHaveAttribute('aria-current', 'page');
-    await expect(runs).toEqual([]);
+    await expect(runs).toContain('transform');
+    await expect(runs.every((name) => name === 'transform')).toBe(true);
+    await expect(thumb().getBoundingClientRect().left).toBe(
+      canvas.getByRole('link', { name: 'Holdings' }).getBoundingClientRect().left,
+    );
   },
 };
