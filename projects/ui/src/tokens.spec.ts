@@ -9,6 +9,7 @@ const theme = readFileSync(join(stylesDir, 'theme.css'), 'utf8');
 const THEME_TO_TOKEN_ALIASES: Record<string, string> = {
   '--text-caption--letter-spacing': '--tracking-caption',
   '--text-label--letter-spacing': '--tracking-label',
+  '--text-hero--letter-spacing': '--tracking-display',
   '--text-heading--letter-spacing': '--tracking-display',
   '--text-display--letter-spacing': '--tracking-display',
 };
@@ -17,7 +18,9 @@ const parseDeclarations = (css: string): Map<string, string> => {
   const declarations = new Map<string, string>();
 
   for (const [, name, value] of css.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)) {
-    declarations.set(`--${name}`, value!.trim());
+    if (!declarations.has(`--${name}`)) {
+      declarations.set(`--${name}`, value!.trim());
+    }
   }
 
   return declarations;
@@ -29,7 +32,7 @@ type Scheme = 'light' | 'dark';
 const colorOf = (name: string, scheme: Scheme): string => {
   const line = tokens.split('\n').find((candidate) => candidate.trim().startsWith(`${name}:`))!;
   const pair = /light-dark\((.+)\);/.exec(line)![1]!;
-  const [light, dark] = pair.split(/,\s(?=#|rgb)/);
+  const [light, dark] = pair.split(/,\s(?=#|rgb|transparent)/);
 
   return (scheme === 'light' ? light : dark)!.trim();
 };
@@ -110,109 +113,141 @@ describe('text contrast', () => {
   });
 });
 
-const GLASS_COLOR_TOKENS = [
-  '--ambient-base',
-  ...[1, 2, 3, 4].map((n) => `--ambient-glow-${n}`),
+const REMOVED_TOKENS = [
   '--glass-thin',
-  '--glass-regular',
-  '--glass-thick',
+  '--glass-blur-thin',
+  '--glass-shadow-card',
   '--glass-sheen',
   '--glass-rim-1',
   '--glass-rim-2',
   '--glass-rim-3',
   '--glass-rim-4',
+  '--glass-edge',
+  '--ambient-glow-1',
+  '--ambient-glow-2',
+  '--ambient-glow-3',
+  '--ambient-glow-4',
+];
+
+const FLOATING_COLOR_TOKENS = [
+  '--rail',
+  '--rail-border',
+  '--card-border',
+  '--ambient-base',
+  '--glass-regular',
+  '--glass-thick',
+  '--glass-border',
   '--glass-light',
   '--glass-fill',
   '--glass-thumb',
   '--glass-field',
-  '--glass-field-border',
 ];
 
-const glassSurfaces = (scheme: Scheme): Map<string, Rgb> => {
-  const base = parseColor(colorOf('--ambient-base', scheme)).rgb;
-  const grounds = new Map<string, Rgb>([['--ambient-base', base]]);
+const phoneGround = (scheme: Scheme): string => {
+  const block = /@media \(width < 64rem\) \{\s*:root \{([^}]*)\}/.exec(tokens)![1]!;
+  const pair = /--ambient-base:\s*light-dark\((.+)\);/.exec(block)![1]!;
+  const [light, dark] = pair.split(/,\s(?=#|rgb)/);
 
-  for (const n of [1, 2, 3, 4]) {
-    grounds.set(`--ambient-glow-${n}`, over(colorOf(`--ambient-glow-${n}`, scheme), base));
-  }
+  return (scheme === 'light' ? light : dark)!.trim();
+};
 
-  const surfaces = new Map<string, Rgb>(grounds);
+const floatingSurfaces = (scheme: Scheme): Map<string, Rgb> => {
+  const grounds = new Map<string, Rgb>([
+    ['ground', parseColor(colorOf('--ambient-base', scheme)).rgb],
+    ['phone ground', parseColor(phoneGround(scheme)).rgb],
+  ]);
+  const card = parseColor(colorOf('--card', scheme)).rgb;
   const fill = colorOf('--glass-fill', scheme);
-  const soft = colorOf('--soft', scheme);
+  const regular = colorOf('--glass-regular', scheme);
+  const surfaces = new Map<string, Rgb>(grounds);
 
-  for (const [ground, rgb] of grounds) {
-    const thin = over(colorOf('--glass-thin', scheme), rgb);
-    const filled = over(fill, thin);
-
-    for (const material of ['--glass-regular', '--glass-thick']) {
-      surfaces.set(`${material} over ${ground}`, over(colorOf(material, scheme), rgb));
-    }
-
-    surfaces.set(`--glass-thin over ${ground}`, thin);
-    surfaces.set(`--glass-fill over ${ground}`, over(fill, rgb));
-    surfaces.set(`--glass-fill over --glass-thin over ${ground}`, filled);
-    surfaces.set(`--soft over --glass-thin over ${ground}`, over(soft, thin));
-    surfaces.set(`--soft over --glass-fill over --glass-thin over ${ground}`, over(soft, filled));
+  for (const token of ['--card', '--muted', '--elevated', '--background']) {
+    surfaces.set(token, parseColor(colorOf(token, scheme)).rgb);
   }
+
+  for (const [name, rgb] of grounds) {
+    surfaces.set(`--soft over ${name}`, over(colorOf('--soft', scheme), rgb));
+    surfaces.set(`--glass-fill over ${name}`, over(fill, rgb));
+    surfaces.set(`--glass-regular over ${name}`, over(regular, rgb));
+    surfaces.set(`--glass-thick over ${name}`, over(colorOf('--glass-thick', scheme), rgb));
+  }
+
+  surfaces.set('--glass-fill over --card', over(fill, card));
+  surfaces.set('--glass-regular over --card', over(regular, card));
 
   return surfaces;
 };
 
-describe('glass contrast', () => {
+describe('floating glass contrast', () => {
   it.each(['light', 'dark'] as const)(
-    'keeps every text token at 4.5:1 on the ground and every material over the worst ground in %s',
+    'keeps every text token at 4.5:1 on the ground, the solid surfaces and the materials in %s',
     (scheme) => {
-      expect(failuresBelow(TEXT_TOKENS, 4.5, glassSurfaces(scheme), scheme)).toEqual([]);
+      expect(failuresBelow(TEXT_TOKENS, 4.5, floatingSurfaces(scheme), scheme)).toEqual([]);
     },
   );
 
   it.each(['light', 'dark'] as const)(
-    'keeps --control-border and --ring at 3:1 on the ground and every material in %s',
+    'keeps --control-border and --ring at 3:1 on the ground, the solid surfaces and the materials in %s',
     (scheme) => {
-      const boundaries = new Map([...glassSurfaces(scheme)].filter(([name]) => !name.startsWith('--soft')));
+      const boundaries = new Map([...floatingSurfaces(scheme)].filter(([name]) => !name.startsWith('--soft')));
 
       expect(failuresBelow(['--control-border', '--ring'], 3, boundaries, scheme)).toEqual([]);
     },
   );
 
-  it('declares every glass and ambient token with a light and a dark value', () => {
-    for (const token of GLASS_COLOR_TOKENS) {
-      for (const scheme of ['light', 'dark'] as const) {
-        expect(parseColor(colorOf(token, scheme)).alpha).toBeGreaterThan(0);
-      }
-    }
-  });
-
-  it('declares the blur, edge, shadow, composed ground and float radii', () => {
+  it('removes the 0.15.0 glass-everywhere tokens', () => {
     const values = parseDeclarations(tokens);
 
-    expect(values.get('--glass-blur-thin')).toBe('20px');
-    expect(values.get('--glass-blur-regular')).toBe('24px');
-    expect(values.get('--glass-blur-thick')).toBe('40px');
-    expect(values.get('--radius-control')).toBe('0.75rem');
-    expect(values.get('--radius-float')).toBe('1.25rem');
-    expect(values.get('--radius-dialog')).toBe('1.75rem');
-    expect(values.get('--radius-sheet')).toBe('2.375rem');
-
-    for (const token of [
-      '--ambient',
-      '--glass-edge',
-      '--glass-shadow-card',
-      '--glass-shadow-float',
-      '--glass-shadow-thick',
-    ]) {
-      expect(values.has(token)).toBe(true);
-    }
+    expect(REMOVED_TOKENS.filter((token) => values.has(token))).toEqual([]);
   });
 
-  it('mirrors the float radii in theme.css', () => {
+  it('declares the floating glass tokens', () => {
+    for (const token of FLOATING_COLOR_TOKENS) {
+      for (const scheme of ['light', 'dark'] as const) {
+        expect(colorOf(token, scheme), token).not.toBe('');
+      }
+    }
+
+    expect(parseColor(phoneGround('dark')).rgb).toEqual([0, 0, 0]);
+    expect(tokens).toMatch(/--content-max: 70rem;/);
+    expect(tokens).toMatch(/@media \(min-width: 105rem\) \{\s*:root \{\s*--content-max: 82rem;/);
+    expect(tokens).toMatch(/--text-hero: 3\.125rem;/);
+    expect(tokens).toMatch(/--text-hero--line-height: 1\.05;/);
+    expect(tokens).toMatch(/@media \(min-width: 64rem\) \{[^@]*--text-hero: 4\.5rem;/);
+    expect(parseDeclarations(tokens).get('--ambient')).toBe('var(--ambient-base)');
+  });
+
+  it('pairs the card shadow per scheme like the chevron', () => {
+    const values = [...tokens.matchAll(/--card-shadow:\s*([^;]+);/g)].map(([, value]) => value);
+
+    expect(values).toHaveLength(4);
+    expect(values[0]).toBe('0 1px 2px rgb(0 0 0 / 0.05), 0 12px 32px -16px rgb(0 0 0 / 0.16)');
+    expect(values).toEqual([values[0], 'none', values[0], 'none']);
+  });
+
+  it('declares the blur, shadow and float radii', () => {
+    const values = parseDeclarations(tokens);
+
+    expect(values.get('--glass-blur-regular')).toBe('24px');
+    expect(values.get('--glass-blur-thick')).toBe('40px');
+  });
+
+  it('mirrors the radii in theme.css', () => {
     const themeValues = parseDeclarations(theme);
     const tokenValues = parseDeclarations(tokens);
 
-    for (const token of ['--radius-control', '--radius-float', '--radius-dialog', '--radius-sheet']) {
+    for (const token of [
+      '--radius-control',
+      '--radius-container',
+      '--radius-float',
+      '--radius-dialog',
+      '--radius-sheet',
+    ]) {
       expect(themeValues.get(token)).toBeDefined();
       expect(themeValues.get(token)).toBe(tokenValues.get(token));
     }
+
+    expect(tokenValues.get('--radius-container')).toBe('1rem');
   });
 });
 

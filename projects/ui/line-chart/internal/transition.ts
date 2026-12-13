@@ -97,6 +97,11 @@ const sampleMonotone = (points: readonly Vertex[], sampleXs: readonly number[]):
 export const polyline = (xs: readonly number[], ys: readonly number[]): string =>
   xs.map((x, index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(2)},${ys[index]!.toFixed(2)}`).join(' ');
 
+const corner = (x: number, y: number): string => ['L' + x.toFixed(2), y.toFixed(2)].join(',');
+
+export const areaPath = (line: string, left: number, right: number, bottom: number): string =>
+  [line, corner(right, bottom), corner(left, bottom), 'Z'].join(' ');
+
 export const shapeTransition = (from: readonly Vertex[], to: readonly Vertex[]): ShapeTransition => {
   const left = to[0]!.x;
   const right = to.at(-1)!.x;
@@ -146,7 +151,7 @@ export const animateShape = (
 
 export type ShapeView = {
   hold: (geometry: ChartGeometry | null) => void;
-  draw: (line: string, end: Vertex) => void;
+  draw: (line: string, end: Vertex, start: Vertex) => void;
 };
 
 export type ShapeMotionOptions = { reduced: boolean; duration: () => number; rangeKey: string | null };
@@ -236,6 +241,6 @@ export class ShapeMotion {
 
   #draw(shape: readonly Vertex[], line: string, end: Vertex): void {
     this.#drawn = shape;
-    this.#view.draw(line, end);
+    this.#view.draw(line, end, shape[0]!);
   }
 }

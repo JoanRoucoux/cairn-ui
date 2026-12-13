@@ -17,7 +17,8 @@ type LineChartArgs = {
   tooltipFormat?: (point: ChartPoint) => string;
   deltaFormat: (delta: number) => string;
   deltaSuffix: string;
-  tooltip: 'compact' | 'large' | 'auto';
+  tooltip: 'compact' | 'large' | 'auto' | 'date';
+  area: boolean;
   tooltipDelta: boolean;
   axisGap: number | 'auto';
   axisTicks: 'auto' | 3 | 5;
@@ -126,7 +127,7 @@ The host fills its parent's height (\`block h-full\`); size the chart by sizing 
   },
   render: (args) => ({
     props: args,
-    template: `<div style="height: 240px;"><ui-line-chart [points]="points" [rangeKey]="rangeKey" [label]="label" [startLabel]="startLabel" [timeColumnLabel]="timeColumnLabel" [valueColumnLabel]="valueColumnLabel" [tooltip]="tooltip" [tooltipDelta]="tooltipDelta" [axisGap]="axisGap" [axisTicks]="axisTicks" [sparkline]="sparkline" [valueFormat]="valueFormat" [tooltipFormat]="tooltipFormat" [deltaFormat]="deltaFormat" [deltaSuffix]="deltaSuffix" [timeFormat]="timeFormat" [axisFormat]="axisFormat" /></div>`,
+    template: `<div style="height: 240px;"><ui-line-chart [points]="points" [rangeKey]="rangeKey" [label]="label" [startLabel]="startLabel" [timeColumnLabel]="timeColumnLabel" [valueColumnLabel]="valueColumnLabel" [tooltip]="tooltip" [tooltipDelta]="tooltipDelta" [axisGap]="axisGap" [axisTicks]="axisTicks" [sparkline]="sparkline" [area]="area" [valueFormat]="valueFormat" [tooltipFormat]="tooltipFormat" [deltaFormat]="deltaFormat" [deltaSuffix]="deltaSuffix" [timeFormat]="timeFormat" [axisFormat]="axisFormat" /></div>`,
   }),
   args: {
     points: oneMonthPoints,
@@ -144,6 +145,7 @@ The host fills its parent's height (\`block h-full\`); size the chart by sizing 
     axisGap: 12,
     axisTicks: 'auto',
     sparkline: false,
+    area: false,
     rangeKey: null,
   },
   argTypes: {
@@ -157,9 +159,9 @@ The host fills its parent's height (\`block h-full\`); size the chart by sizing 
     valueColumnLabel: { control: 'text', description: "Header of the screen-reader table's value column." },
     tooltip: {
       control: 'inline-radio',
-      options: ['compact', 'large', 'auto'],
+      options: ['compact', 'large', 'auto', 'date'],
       description:
-        '`compact` (default) sits 12px above the plot with label and caption sizes; `large` is the desktop tooltip of a large chart, at the top of the plot with body and label sizes; `auto` is compact below 64rem and large from 64rem up, with no breakpoint in the consumer.',
+        '`compact` (default) sits 12px above the plot with label and caption sizes; `large` is the desktop tooltip of a large chart, at the top of the plot with body and label sizes; `auto` is compact below 64rem and large from 64rem up, with no breakpoint in the consumer; `date` draws no box, only the date of the active point over the cursor, so the consumer can show the value elsewhere through `activeChange`.',
     },
     deltaSuffix: { control: 'text', description: 'Text after the tooltip change, kept when masked.' },
     tooltipDelta: {
@@ -177,6 +179,11 @@ The host fills its parent's height (\`block h-full\`); size the chart by sizing 
       description:
         '3 draws start, middle and end only, 5 draws five labels, auto (default) draws 3 below 40rem and 5 above.',
     },
+    area: {
+      control: 'boolean',
+      description:
+        'Fills the space under the curve with a monochrome gradient, from the foreground at low opacity to transparent. Hidden in forced colors.',
+    },
     sparkline: {
       control: 'boolean',
       description:
@@ -191,6 +198,11 @@ The host fills its parent's height (\`block h-full\`); size the chart by sizing 
       control: false,
       description:
         'Formats a whole point for the tooltip value line, when it reads more than the value (a position value and its unit price). Falls back to valueFormat.',
+    },
+    activeChange: {
+      control: false,
+      description:
+        'Emits the scrubbed point when the active index changes (pointer, keys), once per index, and null when the cursor leaves, is canceled or Escape is pressed.',
     },
     rangeKey: {
       control: false,
@@ -207,6 +219,26 @@ export default meta;
 type Story = StoryObj<LineChartArgs>;
 
 export const Default: Story = {};
+
+export const HeadlineScrub: Story = {
+  name: 'Headline scrub',
+  render: () => ({
+    props: {
+      points: oneMonthPoints,
+      valueFormat: eur,
+      timeFormat: dayFormat,
+      shown: signal<ChartPoint | null>(null),
+      eur,
+      last: oneMonthPoints.at(-1)!,
+    },
+    template: `
+      <p class="text-heading tabular-nums" data-headline>{{ eur((shown() ?? last).v) }}</p>
+      <div style="height: 240px;">
+        <ui-line-chart label="Net worth over one month" tooltip="date" area [points]="points" [valueFormat]="valueFormat" [timeFormat]="timeFormat" [axisFormat]="timeFormat" (activeChange)="shown.set($event)" />
+      </div>
+    `,
+  }),
+};
 
 export const OneDay: Story = {
   args: {

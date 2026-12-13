@@ -68,4 +68,40 @@ describe('UiNavItem', () => {
 
     expect(screen.getByRole('link', { name: 'Portfolio' })).toHaveClass('leading-normal', 'active:bg-(--soft)');
   });
+
+  describe('icon slots', () => {
+    it('projects each icon into its own slot and hides the active one while inactive', async () => {
+      const { container } = await render(
+        '<a ui-nav-item href="/"><svg navIcon id="o"></svg><svg navIconActive id="f"></svg>Portfolio</a>',
+        { imports: [UiNavItem] },
+      );
+
+      expect(container.querySelector('[data-nav-icon] #o')).not.toBeNull();
+      expect(container.querySelector('[data-nav-icon-active] #f')).not.toBeNull();
+      expect(container.querySelector('[data-nav-icon-active]')).toHaveClass('hidden');
+      expect(container.querySelector('[data-nav-icon]')).not.toHaveClass('hidden');
+    });
+
+    it('shows the active icon when active, hiding the plain one only when an active icon is projected', async () => {
+      const { container } = await render(
+        '<a ui-nav-item active href="/"><svg navIcon></svg><svg navIconActive></svg>Portfolio</a>',
+        { imports: [UiNavItem] },
+      );
+
+      expect(container.querySelector('[data-nav-icon-active]')).not.toHaveClass('hidden');
+      expect(container.querySelector('[data-nav-icon-active]')).toHaveClass('empty:hidden');
+      expect(container.querySelector('[data-nav-icon]')).toHaveClass(
+        'has-[+[data-nav-icon-active]:not(:empty)]:hidden',
+      );
+    });
+
+    it('leaves the active slot empty without an active icon, so the plain icon stays', async () => {
+      const { container } = await render('<a ui-nav-item active href="/"><svg navIcon></svg>Portfolio</a>', {
+        imports: [UiNavItem],
+      });
+
+      expect(container.querySelector('[data-nav-icon-active]')).toBeEmptyDOMElement();
+      expect(container.querySelector('[data-nav-icon] svg')).not.toBeNull();
+    });
+  });
 });

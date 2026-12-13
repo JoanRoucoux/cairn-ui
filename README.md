@@ -50,7 +50,7 @@ Consumers import three stylesheets, in order, and register the package as a Tail
 
 `tokens.css` declares the custom properties, and `theme.css` turns them into Tailwind utilities (`text-body`, `rounded-control`, `ease-out`...) and removes Tailwind's default scales. A consumer that only needs the custom properties, without Tailwind, can import `tokens.css` alone: it stays a pure token sheet with no dependency on `theme.css`.
 
-`theme.css` also defines the glass materials (the `glass-thin`, `glass-regular`, `glass-thick`, `glass-fill` and `glass-field` utilities): put `bg-ambient` on the app shell root, and paint `--ambient-base` first.
+`theme.css` also defines the surfaces (the solid `surface-card` and `surface-rail`, and the `glass-regular`, `glass-thick`, `glass-fill` and `glass-field` utilities): put `bg-ambient` on the app shell root, and paint `--ambient-base` first.
 
 `motion.css` ships the keyframes (`cairn-spin`, `cairn-pulse`), the `ui-enter-*` and `ui-leave-fade` classes for Angular's `animate.enter` / `animate.leave`, and the view-transition and theme-switch rules.
 
@@ -145,6 +145,7 @@ Light and dark follow the operating system through `light-dark()`; to force a sc
 | `nav-item`      | `UiNavItem`                             | Sidebar destination from `64rem`                  |
 | `tab-bar`       | `UiTabBar`, `UiTab`                     | Bottom navigation below `64rem`                   |
 | `back-link`     | `UiBackLink`                            | Link back to the parent screen                    |
+| `app-bar`       | `UiAppBar`                              | Sticky top bar with glass that appears on scroll  |
 | `external-link` | `UiExternalLink`                        | Link that leaves the application                  |
 | `menu`          | `UiMenu`, `UiMenuTrigger`, `UiMenuItem` | Secondary actions menu on the native Popover API  |
 | `action-bar`    | `UiActionBar`                           | Primary actions fixed above the tab bar on phones |
@@ -156,6 +157,7 @@ Light and dark follow the operating system through `light-dark()`; to force a sc
 | `dialog` | `UiDialog`                                                                                       | Modal dialog on the native `<dialog>`                               |
 | `drawer` | `UiDrawer`                                                                                       | Modal side panel on the right edge, for a row's detail on a desktop |
 | `motion` | `UiFlipList`, `UiFlipItem`, `UiHighlight`, `injectReducedMotion`, `holdTransitionsUntilRendered` | List reflow, highlight and reduced-motion helpers                   |
+| `scroll` | `injectScrollState`                                                                              | Page scroll position, scrolled flag and direction as signals        |
 
 ## MCP server
 

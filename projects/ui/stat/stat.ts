@@ -5,7 +5,7 @@ export const STAT_SIZES = ['hero', 'tile'] as const;
 export type StatSize = (typeof STAT_SIZES)[number];
 
 const VALUE_CLASSES: Record<StatSize, string> = {
-  hero: 'text-display font-semibold tracking-(--tracking-display) text-(--foreground)',
+  hero: 'text-hero font-semibold text-(--foreground)',
   tile: 'text-title font-semibold tabular-nums text-(--foreground)',
 };
 

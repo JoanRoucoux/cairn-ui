@@ -10,8 +10,13 @@ const ACTIVE_CLASSES =
 
 const IDLE_CLASSES = 'text-(--muted-foreground) active:bg-(--soft)';
 
+const ICON_CLASSES = 'flex shrink-0 empty:hidden';
+
+const SWAPPED_ICON_CLASSES = 'has-[+[data-nav-icon-active]:not(:empty)]:hidden';
+
 /**
- * One destination of the sidebar navigation.
+ * One destination of the sidebar navigation. Project the icon in `[navIcon]`, and optionally a filled one in
+ * `[navIconActive]` that replaces it while the item is active; without it the `[navIcon]` shows in both states.
  *
  * @example
  * <a ui-nav-item [active]="url === '/'" routerLink="/">
@@ -21,7 +26,11 @@ const IDLE_CLASSES = 'text-(--muted-foreground) active:bg-(--soft)';
  */
 @Component({
   selector: 'a[ui-nav-item]',
-  template: '<ng-content select="[navIcon]" /><ng-content />',
+  template: `
+    <span data-nav-icon [class]="iconClasses()"><ng-content select="[navIcon]" /></span>
+    <span data-nav-icon-active [class]="activeIconClasses()"><ng-content select="[navIconActive]" /></span>
+    <ng-content />
+  `,
   host: {
     '[class]': 'classes()',
     '[attr.aria-current]': "active() ? 'page' : null",
@@ -31,6 +40,12 @@ export class UiNavItem {
   readonly active = input(false, { transform: booleanAttribute });
 
   protected readonly classes = computed(() => `${BASE_CLASSES} ${this.active() ? ACTIVE_CLASSES : IDLE_CLASSES}`);
+
+  protected readonly iconClasses = computed(() =>
+    this.active() ? `${ICON_CLASSES} ${SWAPPED_ICON_CLASSES}` : ICON_CLASSES,
+  );
+
+  protected readonly activeIconClasses = computed(() => (this.active() ? ICON_CLASSES : 'hidden'));
 
   constructor() {
     holdTransitionsUntilRendered();

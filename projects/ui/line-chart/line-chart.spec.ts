@@ -161,7 +161,7 @@ describe('UiLineChart', () => {
 
     await user.keyboard('{Tab}');
 
-    expect(screen.getByTestId('chart-tooltip')).toHaveTextContent('143000.00 EUR');
+    expect(screen.queryByTestId('chart-tooltip')).not.toBeInTheDocument();
   });
 
   it('formats the value and the time as-is when no formatter is given', async () => {

@@ -20,9 +20,9 @@ const BASE_CLASSES = 'block';
 
 const VARIANT_CLASSES: Record<CardVariant, Record<CardSurface, string>> = {
   default: {
-    always: 'glass-thin rounded-container text-(--card-foreground)',
-    lg: 'lg:glass-thin lg:rounded-container lg:text-(--card-foreground)',
-    'max-lg': 'max-lg:glass-thin max-lg:rounded-container max-lg:text-(--card-foreground)',
+    always: 'surface-card rounded-container text-(--card-foreground)',
+    lg: 'lg:surface-card lg:rounded-container lg:text-(--card-foreground)',
+    'max-lg': 'max-lg:surface-card max-lg:rounded-container max-lg:text-(--card-foreground)',
   },
   elevated: {
     always: 'glass-fill rounded-container text-(--foreground) forced-colors:border',

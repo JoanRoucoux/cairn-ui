@@ -31,7 +31,8 @@ export const sizes = [
   ['text-body', '16 / 24', 'Rows, body copy, inputs: 16px is the floor iOS does not zoom on focus'],
   ['text-title', '20 / 28', 'Card and section titles'],
   ['text-heading', '28 / 34', 'The page title in the header'],
-  ['text-display', '40 / 44', 'The one dominant figure on a screen, such as net worth'],
+  ['text-display', '40 / 44', 'A large figure that is not the headline of the screen'],
+  ['text-hero', '50 / 53, 72 / 76 from 1024px', 'The one headline figure of a screen, such as net worth'],
 ];
 
 <table style={{ width: '100%' }}>
@@ -77,5 +78,5 @@ Four weights, each with a fixed role, never chosen for its own sake:
 ## Tabular figures
 
 `--numeric` sets `font-variant-numeric: tabular-nums`. Apply it wherever digits sit in a column and have to line up:
-tables, lists, a figure next to its own delta. The one dominant figure on a screen (a `text-display` net worth, a
+tables, lists, a figure next to its own delta. The one dominant figure on a screen (a `text-hero` net worth, a
 `ui-stat` hero) stays proportional instead: it reads better on its own than a column of tabular digits does.

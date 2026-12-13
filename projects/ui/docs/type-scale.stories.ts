@@ -48,6 +48,7 @@ with no reset.
         <span class="text-title">text-title</span>
         <span class="text-heading">text-heading</span>
         <span class="text-display">text-display</span>
+        <span class="text-hero">text-hero</span>
         <p class="text-caption lg:text-label text-(--subtle-foreground)">Caption under 64rem, label from 64rem</p>
       </div>
     `,

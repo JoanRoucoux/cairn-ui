@@ -4,8 +4,10 @@ import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vit
 import { expect, within } from 'storybook/test';
 
 import {
+  AMOUNT_FRACTIONS,
   AMOUNT_MASKINGS,
   AMOUNT_NUMERICS,
+  type AmountFraction,
   type AmountMasking,
   type AmountNumeric,
   UI_AMOUNT_MASKED,
@@ -18,6 +20,7 @@ type AmountArgs = {
   signed: boolean;
   numeric: AmountNumeric;
   whenMasked: AmountMasking;
+  fraction: AmountFraction;
   fractionDigits: number;
 };
 
@@ -61,7 +64,7 @@ Masking comes from the \`UI_AMOUNT_MASKED\` injection token, a signal the app pr
   },
   render: (args) => ({
     props: args,
-    template: `<ui-amount [value]="value" [currency]="currency" [signed]="signed" [numeric]="numeric" [whenMasked]="whenMasked" [fractionDigits]="fractionDigits" locale="fr-FR" />`,
+    template: `<ui-amount [value]="value" [currency]="currency" [signed]="signed" [numeric]="numeric" [whenMasked]="whenMasked" [fraction]="fraction" [fractionDigits]="fractionDigits" locale="fr-FR" />`,
   }),
   args: {
     value: 144539.35,
@@ -69,6 +72,7 @@ Masking comes from the \`UI_AMOUNT_MASKED\` injection token, a signal the app pr
     signed: false,
     numeric: 'tabular',
     whenMasked: 'dots',
+    fraction: 'inline',
     fractionDigits: 2,
   },
   argTypes: {
@@ -84,6 +88,12 @@ Masking comes from the \`UI_AMOUNT_MASKED\` injection token, a signal the app pr
       control: 'inline-radio',
       options: [...AMOUNT_MASKINGS] as AmountMasking[],
       description: '`dots` shows four bullets in place of the figure. `hide` removes the element entirely.',
+    },
+    fraction: {
+      control: 'inline-radio',
+      options: [...AMOUNT_FRACTIONS] as AmountFraction[],
+      description:
+        '`inline` keeps one size. `subdued` shows the decimal separator, the cents and a trailing currency smaller and muted, for a headline figure. Masked and missing values stay inline.',
     },
     fractionDigits: { control: 'number', description: 'Decimal places. Defaults to two.' },
   },
@@ -112,6 +122,14 @@ export const SignedLoss: Story = {
 
 export const Quantity: Story = {
   args: { value: 500, currency: '', fractionDigits: 0 },
+};
+
+export const Headline: Story = {
+  args: { value: 100885.14, fraction: 'subdued', numeric: 'proportional' },
+  render: (args) => ({
+    props: args,
+    template: `<span class="text-hero font-semibold"><ui-amount [value]="value" [currency]="currency" [numeric]="numeric" [fraction]="fraction" locale="fr-FR" /></span>`,
+  }),
 };
 
 export const Missing: Story = {

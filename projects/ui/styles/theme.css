@@ -22,9 +22,12 @@
   --text-display: 2.5rem;
   --text-display--line-height: 2.75rem;
   --text-display--letter-spacing: -0.02em;
+  --text-hero: 3.125rem;
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.02em;
 
   --radius-control: 0.75rem;
-  --radius-container: 0.75rem;
+  --radius-container: 1rem;
   --radius-float: 1.25rem;
   --radius-dialog: 1.75rem;
   --radius-sheet: 2.375rem;
@@ -50,56 +53,27 @@ html {
   }
 }
 
-@utility glass-thin {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(160deg, var(--glass-sheen), transparent 42%) padding-box,
-    linear-gradient(var(--glass-thin), var(--glass-thin)) padding-box,
-    linear-gradient(150deg, var(--glass-rim-1), var(--glass-rim-2) 32%, var(--glass-rim-3) 64%, var(--glass-rim-4))
-      border-box;
-  -webkit-backdrop-filter: blur(var(--glass-blur-thin)) saturate(160%);
-  backdrop-filter: blur(var(--glass-blur-thin)) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 var(--glass-light),
-    var(--glass-shadow-card);
-  @media (prefers-reduced-transparency: reduce) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--card);
-    border-color: var(--border);
-  }
-  @media (prefers-contrast: more) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--card);
-    border-color: var(--border);
-  }
+@utility surface-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
   @media (forced-colors: active) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--card);
-    border-color: var(--border);
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: var(--card);
-    border-color: var(--border);
+    border-color: CanvasText;
   }
 }
 
+@utility surface-rail {
+  background: var(--rail);
+  border-right: 1px solid var(--rail-border);
+}
+
 @utility glass-regular {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(160deg, var(--glass-sheen), transparent 42%) padding-box,
-    linear-gradient(var(--glass-regular), var(--glass-regular)) padding-box,
-    linear-gradient(150deg, var(--glass-rim-1), var(--glass-rim-2) 32%, var(--glass-rim-3) 64%, var(--glass-rim-4))
-      border-box;
+  background: var(--glass-regular);
+  border: 1px solid var(--glass-border);
   -webkit-backdrop-filter: blur(var(--glass-blur-regular)) saturate(180%);
   backdrop-filter: blur(var(--glass-blur-regular)) saturate(180%);
   box-shadow:
     inset 0 1px 0 var(--glass-light),
-    var(--glass-edge),
     var(--glass-shadow-float);
   @media (prefers-reduced-transparency: reduce) {
     -webkit-backdrop-filter: none;
@@ -128,17 +102,12 @@ html {
 }
 
 @utility glass-thick {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(160deg, var(--glass-sheen), transparent 42%) padding-box,
-    linear-gradient(var(--glass-thick), var(--glass-thick)) padding-box,
-    linear-gradient(150deg, var(--glass-rim-1), var(--glass-rim-2) 32%, var(--glass-rim-3) 64%, var(--glass-rim-4))
-      border-box;
+  background: var(--glass-thick);
+  border: 1px solid var(--glass-border);
   -webkit-backdrop-filter: blur(var(--glass-blur-thick)) saturate(180%);
   backdrop-filter: blur(var(--glass-blur-thick)) saturate(180%);
   box-shadow:
     inset 0 1px 0 var(--glass-light),
-    var(--glass-edge),
     var(--glass-shadow-thick);
   @media (prefers-reduced-transparency: reduce) {
     -webkit-backdrop-filter: none;

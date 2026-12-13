@@ -3,11 +3,13 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   effect,
   inject,
   input,
+  output,
   signal,
   untracked,
   viewChild,
@@ -23,6 +25,7 @@ import {
   DEFAULT_HEIGHT,
   DEFAULT_WIDTH,
   START_LABEL_HEIGHT,
+  dateCaptionStyle,
   deltaTone,
   identityDelta,
   identityTime,
@@ -35,9 +38,10 @@ import {
   tooltipPlacement,
 } from './internal/chart-layout';
 import { type ChartGeometry, type ChartPoint, type PlottedPoint, buildGeometry } from './internal/chart-scale';
+import { LINE_CHART_TEMPLATE } from './internal/line-chart-template';
 import { observeSize } from './internal/observe-size';
 import { placeStartLabel } from './internal/start-label';
-import { ShapeMotion, durationFrom } from './internal/transition';
+import { ShapeMotion, areaPath, durationFrom } from './internal/transition';
 import { wideViewport } from './internal/viewport';
 
 export type { AxisTicks, ChartPoint };
@@ -46,6 +50,9 @@ export type { TooltipSize } from './internal/chart-layout';
 type PlotRef = ElementRef<SVGSVGElement>;
 type LineRef = ElementRef<SVGPathElement>;
 type EndRef = ElementRef<SVGCircleElement>;
+type AreaRef = ElementRef<SVGPathElement>;
+
+let nextAreaId = 0;
 
 /**
  * Value over time: a monotone curve with a dashed line at the starting value and a tooltip.
@@ -57,158 +64,15 @@ type EndRef = ElementRef<SVGCircleElement>;
  * a new key does: a new series under the same key (a reload) is drawn at once. The key may change
  * before its series arrives.
  *
+ * `area` adds a monochrome gradient under the line. `tooltip="date"` shows only the date over the cursor, and `activeChange` emits the scrubbed point (null on leave) so the app can show its value elsewhere.
+ *
  * @example
  * <ui-line-chart [points]="points" label="Net worth over one month" startLabel="Since" [valueFormat]="formatEur" />
  */
 @Component({
   selector: 'ui-line-chart',
   imports: [UiAmountText],
-  template: `
-    <div class="relative h-full">
-      <svg
-        #svgRef
-        class="rounded-control block h-full w-full touch-none overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring)"
-        role="img"
-        [attr.aria-label]="label()"
-        [attr.height]="effectiveHeight()"
-        [attr.tabindex]="sparkline() ? null : 0"
-        [attr.viewBox]="'0 0 ' + effectiveWidth() + ' ' + effectiveHeight()"
-        [attr.width]="effectiveWidth()"
-        (keydown)="onKeydown($event)"
-        (pointercancel)="onPointerLeave()"
-        (pointerdown)="onPointerMove($event)"
-        (pointerleave)="onPointerLeave()"
-        (pointermove)="onPointerMove($event)"
-      >
-        @if (shown(); as shape) {
-          <path
-            #lineRef
-            class="stroke-(--foreground)"
-            data-chart-line
-            fill="none"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            [attr.d]="shape.line"
-            [attr.stroke-width]="sparkline() ? 1.5 : 2"
-          />
-
-          @if (!sparkline()) {
-            <line
-              class="stroke-(--border) transition-opacity ease-(--ease-out)"
-              data-chart-start-line
-              stroke-dasharray="3 4"
-              stroke-width="1"
-              x1="0"
-              [attr.x2]="effectiveWidth()"
-              [attr.y1]="shape.start.y"
-              [attr.y2]="shape.start.y"
-              [class]="startFade()"
-            />
-
-            @if (startLabelInfo(); as info) {
-              <text
-                class="text-caption fill-(--subtle-foreground) tabular-nums transition-opacity ease-(--ease-out)"
-                data-chart-start-label
-                [attr.text-anchor]="info.placement.anchor"
-                [attr.x]="info.placement.x"
-                [attr.y]="info.placement.y"
-                [class]="startFade()"
-              >
-                {{ info.label }}
-              </text>
-            }
-
-            <circle
-              #endRef
-              class="fill-(--foreground) stroke-(--card) [paint-order:stroke]"
-              data-chart-end
-              r="4"
-              stroke-width="6"
-              [attr.cx]="shape.end.x"
-              [attr.cy]="shape.end.y"
-            />
-
-            @for (tick of ticks(); track tick.t; let index = $index; let first = $first; let last = $last) {
-              @if (tickTexts()[index]; as label) {
-                <text
-                  class="text-caption fill-(--subtle-foreground) tabular-nums"
-                  data-chart-axis-tick
-                  [attr.text-anchor]="first ? 'start' : last ? 'end' : 'middle'"
-                  [attr.x]="tick.x"
-                  [attr.y]="effectiveHeight() - 4"
-                  [class]="label.classes"
-                >
-                  {{ label.text }}
-                </text>
-              }
-            }
-
-            @if (active(); as point) {
-              <line
-                class="stroke-(--border)"
-                data-chart-crosshair
-                stroke-width="1"
-                y1="0"
-                [attr.x1]="point.x"
-                [attr.x2]="point.x"
-                [attr.y2]="plotHeight()"
-              />
-              <circle
-                class="fill-(--foreground) stroke-(--card) [paint-order:stroke]"
-                data-chart-active
-                r="5"
-                stroke-width="6"
-                [attr.cx]="point.x"
-                [attr.cy]="point.y"
-              />
-            }
-          }
-        }
-      </svg>
-
-      @if (active(); as point) {
-        <div
-          aria-hidden="true"
-          class="rounded-container pointer-events-none absolute bg-(--elevated) py-2 whitespace-nowrap [font-variant-numeric:var(--numeric)] shadow-[0_4px_16px_rgb(0_0_0/0.12),inset_0_0_0_1px_var(--border)] forced-colors:border"
-          data-testid="chart-tooltip"
-          [class]="tooltipClasses().box"
-          [style]="tooltipStyle(point)"
-        >
-          <p class="font-medium text-(--foreground)" [class]="tooltipClasses().value">
-            <ui-amount-text [text]="tooltipFormat()?.(point) ?? valueFormat()(point.v)" />
-          </p>
-          @if (tooltipDelta()) {
-            <p data-chart-delta [class]="deltaClasses(point)">
-              <ui-amount-text [text]="deltaFormat()(deltaFor(point))" />{{ spacedDeltaSuffix() }}
-            </p>
-          }
-          <p class="text-caption text-(--subtle-foreground)" data-chart-date>{{ timeFormat()(point.t) }}</p>
-        </div>
-      }
-      <div class="sr-only" data-chart-live role="status">{{ liveText() }}</div>
-      @if (points().length > 0) {
-        <div class="sr-only">
-          <table>
-            <caption [textContent]="label()"></caption>
-            <thead>
-              <tr>
-                <th scope="col">{{ timeColumnLabel() }}</th>
-                <th scope="col">{{ valueColumnLabel() }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (point of points(); track point.t) {
-                <tr>
-                  <td>{{ timeFormat()(point.t) }}</td>
-                  <td><ui-amount-text [text]="valueFormat()(point.v)" /></td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-    </div>
-  `,
+  template: LINE_CHART_TEMPLATE,
   host: {
     class: 'block h-full',
   },
@@ -226,11 +90,13 @@ export class UiLineChart {
   readonly timeColumnLabel = input('Time');
   readonly valueColumnLabel = input('Value');
   readonly sparkline = input(false, { transform: booleanAttribute });
-  readonly tooltip = input<'compact' | 'large' | 'auto'>('compact');
+  readonly tooltip = input<'compact' | 'large' | 'auto' | 'date'>('compact');
   readonly tooltipDelta = input(true, { transform: booleanAttribute });
   readonly axisGap = input<number | 'auto'>(12);
   readonly axisTicks = input<AxisTicks, AxisTicks | string>('auto', { transform: parseAxisTicks });
   readonly rangeKey = input<string | null>(null);
+  readonly area = input(false, { transform: booleanAttribute });
+  readonly activeChange = output<ChartPoint | null>();
 
   #destroyRef = inject(DestroyRef);
   #host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -242,7 +108,8 @@ export class UiLineChart {
       this.held.set(geometry);
       this.activeIndex.update((index) => (geometry ? null : index));
     },
-    draw: (line, end) => {
+    draw: (line, end, start) => {
+      this.areaRef()?.nativeElement.setAttribute('d', areaPath(line, start.x, end.x, this.plotHeight()));
       this.lineRef()?.nativeElement.setAttribute('d', line);
       this.endRef()?.nativeElement.setAttribute('cx', String(end.x));
       this.endRef()?.nativeElement.setAttribute('cy', String(end.y));
@@ -250,6 +117,11 @@ export class UiLineChart {
   });
 
   protected readonly svgRef = viewChild.required<PlotRef>('svgRef');
+  protected readonly areaRef = viewChild<AreaRef>('areaRef');
+  protected readonly dateRef = viewChild<ElementRef<HTMLElement>>('dateRef');
+  protected readonly dateWidth = signal(0);
+  protected readonly areaId = `ui-line-chart-area-${nextAreaId++}`;
+  #lastEmitted: ChartPoint | null = null;
   protected readonly lineRef = viewChild<LineRef>('lineRef');
   protected readonly endRef = viewChild<EndRef>('endRef');
   protected readonly activeIndex = signal<number | null>(null);
@@ -266,6 +138,9 @@ export class UiLineChart {
   );
 
   protected readonly tooltipStyle = (point: PlottedPoint): string => tooltipPlacement(point.x / this.effectiveWidth());
+
+  protected readonly dateStyle = (point: PlottedPoint): string =>
+    dateCaptionStyle(point.x, this.dateWidth(), this.effectiveWidth());
 
   protected readonly tooltipClasses = computed(() => tooltipClassesFor(this.tooltip(), this.#wide()));
 
@@ -333,6 +208,32 @@ export class UiLineChart {
 
   constructor() {
     effect(() => {
+      const point = this.active();
+      const next: ChartPoint | null = point ? { t: point.t, v: point.v } : null;
+
+      untracked(() => {
+        if (next?.t === this.#lastEmitted?.t && next?.v === this.#lastEmitted?.v) {
+          return;
+        }
+
+        this.#lastEmitted = next;
+        this.activeChange.emit(next);
+      });
+    });
+
+    afterRenderEffect({
+      read: () => {
+        const element = this.dateRef()?.nativeElement;
+
+        this.active();
+
+        if (element) {
+          this.dateWidth.set(element.offsetWidth);
+        }
+      },
+    });
+
+    effect(() => {
       const points = this.points();
       const geometry = this.geometry();
       const reduced = this.#reducedMotion();
@@ -347,6 +248,10 @@ export class UiLineChart {
     });
 
     this.#destroyRef.onDestroy(() => this.#motion.stop());
+  }
+
+  protected areaFor(shape: ChartGeometry): string {
+    return areaPath(shape.line, shape.points[0]!.x, shape.end.x, this.plotHeight());
   }
 
   protected deltaFor(point: PlottedPoint): number {

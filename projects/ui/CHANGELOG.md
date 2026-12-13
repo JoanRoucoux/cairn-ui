@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.16.0
+
+### Added
+
+- `surface-card`, a solid card surface (`--card`, `--card-border`, `--card-shadow`), and `surface-rail`, the desktop sidebar surface (`--rail`, `--rail-border`).
+- `--text-hero` (3.125rem, 4.5rem from 64rem), `--content-max` (70rem, 82rem from 105rem), `--glass-border` (the hairline edge of a glass surface) and `--card-shadow` (a soft shadow in light, `none` in dark).
+- `@joanroucoux/cairn-ui/app-bar`: `header[ui-app-bar]`, a sticky bar that turns to chrome glass once the page scrolls and shows a compact title when the large title leaves the viewport.
+- `@joanroucoux/cairn-ui/scroll`: `injectScrollState()` with `y`, `scrolled`, `direction` and `atTop`.
+- `UiAmount.fraction` (`inline` or `subdued`) and `splitAmount()`, to set the cents of a headline figure smaller.
+- `ui-line-chart`: `area` draws a monochrome gradient under the line, `tooltip="date"` shows only the date over the cursor, and `activeChange` emits the scrubbed point (or `null`).
+- `ui-tab-bar`: a sliding thumb under the active tab, and a `minimize` input (default `true`): below 64rem the bar collapses to a round button showing the active icon while the page scrolls down, and `data-tab-bar-minimized` marks the root element meanwhile.
+- `ui-tab` and `ui-nav-item` take an optional `[tabIconActive]` / `[navIconActive]` icon shown while active.
+
+### Changed
+
+- The ground is flat: `--ambient-base` is #f2f3f3 / #0a0b0b (was #dde1e5 / #07080a), #000 below 64rem in dark mode, and `--ambient` is now `var(--ambient-base)` instead of a gradient.
+- `--radius-container` goes from 0.75rem to 1rem.
+- `ui-tab-bar` minimizes by default: below 64rem it collapses to a round button while the page scrolls down. Pass `[minimize]="false"` to keep the full pill.
+- `ui-tab-bar` DOM: the pill now sits inside a `[data-tab-bar-full]` wrapper and the host is `pointer-events-none`, so a test or a style that targets the host's direct children must follow.
+- `[navIcon]` and `[tabIcon]` are wrapped in a `[data-nav-icon]` / `[data-tab-icon]` span.
+- Cards and `ui-stat` are solid again; glass is kept for chrome (`glass-regular`: tab bar, action bar, app bar) and sheets (`glass-thick`: dialog, drawer, menu).
+- `--muted-foreground` (#474e4c / #bdc1c0 to #5c6462 / #989d9b), `--subtle-foreground` (#4d5352 / #b1b6b4 to #5f6765 / #8f9593), `--positive` (#045d45 / #57c89e to #017454 / #3fbf8f) and `--negative` (#8e332e / #f49e96 to #b23e37 / #e96e63) are retuned for 4.5:1 on cards, glass and the ground. `--chevron-down` follows `--muted-foreground`.
+- `--card` in dark goes from #151717 to #141616.
+- `--glass-regular` is rgb(255 255 255 / 0.66) / rgb(32 34 34 / 0.58), `--glass-thick` is rgb(250 251 251 / 0.82) / rgb(28 30 30 / 0.8), `--glass-light` is 0.07 white in dark (was 0.06), `--glass-shadow-float` is 0 10px 30px -12px rgb(0 0 0 / 0.28) and `--glass-shadow-thick` is 0 30px 70px -24px rgb(0 0 0 / 0.5).
+- The `ui-stat` hero uses `--text-hero`.
+
+### Breaking
+
+- Removed the `glass-thin` utility and `--glass-thin`, `--glass-blur-thin`, `--glass-shadow-card`, `--glass-sheen`, `--glass-edge`, `--glass-rim-1` to `--glass-rim-4`, and `--ambient-glow-1` to `--ambient-glow-4`. Migration: use `surface-card` for a card, `glass-regular` for floating chrome.
+
 ## 0.15.0
 
 ### Added
