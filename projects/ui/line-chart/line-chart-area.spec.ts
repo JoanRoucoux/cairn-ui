@@ -188,6 +188,18 @@ describe('UiLineChart activeChange', () => {
     expect(seen[3]).toBeNull();
   });
 
+  it('releases the scrubbed point when focus leaves the chart', async () => {
+    const { seen } = await setup();
+
+    screen.getByRole('img').focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(seen).toHaveLength(1);
+
+    await userEvent.tab();
+    expect(seen).toHaveLength(2);
+    expect(seen[1]).toBeNull();
+  });
+
   it('emits the new point when the series reloads under the same key while a point is active', async () => {
     const seen: (ChartPoint | null)[] = [];
     const { fixture, rerender } = await render(

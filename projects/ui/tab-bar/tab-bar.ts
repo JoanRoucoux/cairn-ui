@@ -61,7 +61,7 @@ const ACTIVE_TAB_CLASSES =
   'font-semibold text-(--foreground) forced-colors:forced-color-adjust-none forced-colors:text-[color:Highlight] forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4';
 
 const THUMB_CLASSES =
-  'absolute top-1 bottom-1 left-1 glass-fill rounded-pill transition-transform duration-(--duration-base) ease-(--ease-out) motion-reduce:transition-none';
+  'absolute top-1 bottom-1 left-1 glass-fill rounded-pill transition-transform duration-(--duration-base) ease-(--ease-out) motion-reduce:transition-none forced-colors:border';
 
 const ICON_CLASSES = 'size-6';
 

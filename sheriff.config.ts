@@ -17,7 +17,7 @@ export const config: SheriffConfig = {
     'component:select-pill': ['component:menu'],
     'component:filter-chips': ['component:menu', 'component:select-pill'],
     'component:field': ['component:input', 'component:select', 'component:control'],
-    'component:action-bar': ['component:button', 'component:scroll', 'component:tab-bar'],
+    'component:action-bar': ['component:button', 'component:tab-bar'],
     'component:app-bar': ['component:scroll'],
     'component:async': ['component:motion'],
     'component:back-link': ['component:motion'],

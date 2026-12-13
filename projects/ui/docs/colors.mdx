@@ -37,15 +37,15 @@ export const ContrastSwatch = ({ token, ground, ratio, scheme }) => (
 
 These ratios were computed, not eyeballed. Every text token clears the WCAG AA threshold of 4.5:1 against every ground it sits on:
 `--background`, `--card`, `--elevated`, `--muted`, and the `--soft` highlight over `--background` or `--card` (selected
-row, active legend row, delta pill). Each row below shows the worst of them, and `tokens.spec.ts` fails below 4.5:1, so a change to a value shows up here rather than only in a number someone has to trust.
+row, active legend row, delta pill). Each row below shows the lowest ratio over those grounds in that scheme (`--primary-foreground` is measured on `--primary-to` only), and `tokens.spec.ts` fails below 4.5:1, so a change to a value shows up here rather than only in a number someone has to trust. The glass materials are covered in the Materials section.
 
 export const contrastTokens = [
-  ['foreground', 'background', 'Default text on background', '17.41:1', '17.06:1'],
-  ['muted-foreground', 'background', 'Secondary text', '5.71:1', '7.16:1'],
-  ['subtle-foreground', 'background', 'Tertiary text and unknown values', '5.30:1', '6.46:1'],
-  ['positive', 'background', 'Gain', '5.37:1', '8.50:1'],
-  ['negative', 'background', 'Loss and destructive actions', '5.36:1', '6.45:1'],
-  ['stale', 'background', 'Quote older than the freshness rule allows', '7.37:1', '9.53:1'],
+  ['foreground', 'background', 'Default text on background', '15.13:1', '12.13:1'],
+  ['muted-foreground', 'background', 'Secondary text', '4.97:1', '5.09:1'],
+  ['subtle-foreground', 'background', 'Tertiary text and unknown values', '4.75:1', '4.59:1'],
+  ['positive', 'background', 'Gain', '4.73:1', '6.04:1'],
+  ['negative', 'background', 'Loss and destructive actions', '4.72:1', '4.59:1'],
+  ['stale', 'background', 'Quote older than the freshness rule allows', '6.41:1', '6.77:1'],
   ['primary-foreground', 'primary-to', 'Text on primary', '11.37:1', '12.37:1'],
 ];
 
@@ -140,6 +140,7 @@ export const tokens = [
   ['stale', 'Quote older than the freshness rule allows'],
   ['ramp-1', 'Allocation bar, largest share'],
   ['ramp-6', 'Allocation bar, smallest share'],
+  ['card-shadow', 'Soft shadow of a solid card in light, none in dark'],
   ['card-border', 'Edge of a solid card: transparent in light, a hairline in dark'],
   ['rail', 'Side rail surface, opaque'],
   ['rail-border', 'Right edge of the side rail'],

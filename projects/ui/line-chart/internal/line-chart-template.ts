@@ -9,6 +9,7 @@ export const LINE_CHART_TEMPLATE = `
       [attr.tabindex]="sparkline() ? null : 0"
       [attr.viewBox]="'0 0 ' + effectiveWidth() + ' ' + effectiveHeight()"
       [attr.width]="effectiveWidth()"
+      (focusout)="onPointerLeave()"
       (keydown)="onKeydown($event)"
       (pointercancel)="onPointerLeave()"
       (pointerdown)="onPointerMove($event)"
