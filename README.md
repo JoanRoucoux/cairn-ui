@@ -145,6 +145,7 @@ Light and dark follow the operating system through `light-dark()`; to force a sc
 | `nav-item`      | `UiNavItem`                             | Sidebar destination from `64rem`                  |
 | `tab-bar`       | `UiTabBar`, `UiTab`                     | Bottom navigation below `64rem`                   |
 | `back-link`     | `UiBackLink`                            | Link back to the parent screen                    |
+| `app-bar`       | `UiAppBar`                              | Sticky top bar with glass that appears on scroll  |
 | `external-link` | `UiExternalLink`                        | Link that leaves the application                  |
 | `menu`          | `UiMenu`, `UiMenuTrigger`, `UiMenuItem` | Secondary actions menu on the native Popover API  |
 | `action-bar`    | `UiActionBar`                           | Primary actions fixed above the tab bar on phones |
@@ -156,6 +157,7 @@ Light and dark follow the operating system through `light-dark()`; to force a sc
 | `dialog` | `UiDialog`                                                                                       | Modal dialog on the native `<dialog>`                               |
 | `drawer` | `UiDrawer`                                                                                       | Modal side panel on the right edge, for a row's detail on a desktop |
 | `motion` | `UiFlipList`, `UiFlipItem`, `UiHighlight`, `injectReducedMotion`, `holdTransitionsUntilRendered` | List reflow, highlight and reduced-motion helpers                   |
+| `scroll` | `injectScrollState`                                                                              | Page scroll position, scrolled flag and direction as signals        |
 
 ## MCP server
 
