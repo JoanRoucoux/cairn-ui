@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.16.0
+
+### Added
+
+- `surface-card`, a solid card surface (`--card`, `--card-border`, `--card-shadow`), and `surface-rail`, the desktop sidebar surface (`--rail`, `--rail-border`).
+- `--text-hero` (3.125rem, 4.5rem from 64rem), `--content-max` (70rem, 82rem from 105rem) and `--radius-container` 1rem.
+- `@joanroucoux/cairn-ui/app-bar`: `header[ui-app-bar]`, a sticky bar that turns to chrome glass once the page scrolls and shows a compact title when the large title leaves the viewport.
+- `@joanroucoux/cairn-ui/scroll`: `injectScrollState()` with `y`, `scrolled`, `direction` and `atTop`.
+- `UiAmount.fraction` (`inline` or `subdued`) and `splitAmount()`, to set the cents of a headline figure smaller.
+- `ui-line-chart`: `area` draws a monochrome gradient under the line, `tooltip="date"` shows only the date over the cursor, and `activeChange` emits the scrubbed point (or `null`).
+- `ui-tab-bar`: a sliding thumb under the active tab, and a `minimize` input (default `true`): below 64rem the bar collapses to a round button showing the active icon while the page scrolls down, and `data-tab-bar-minimized` marks the root element meanwhile.
+- `ui-tab` and `ui-nav-item` take an optional `[tabIconActive]` / `[navIconActive]` icon shown while active.
+
+### Changed
+
+- The ground is flat: `--ambient-base` is #f2f3f3 / #0a0b0b, and #000 below 64rem in dark mode.
+- Cards and `ui-stat` are solid again; glass is kept for chrome (`glass-regular`: tab bar, action bar, app bar) and sheets (`glass-thick`: dialog, drawer, menu).
+- `--subtle-foreground`, `--positive` and `--negative` are retuned for 4.5:1 on cards and on the ground.
+- The `ui-stat` hero uses `--text-hero`.
+
+### Breaking
+
+- Removed the `glass-thin` utility and `--glass-thin`, `--glass-blur-thin`, `--glass-shadow-card`, `--glass-sheen`, `--glass-edge`, `--glass-rim-1` to `--glass-rim-4`, and `--ambient-glow-1` to `--ambient-glow-4`. Migration: use `surface-card` for a card, `glass-regular` for floating chrome.
+
 ## 0.15.0
 
 ### Added
