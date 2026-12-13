@@ -1,5 +1,5 @@
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { UiTab, UiTabBar } from './tab-bar';
 
@@ -24,7 +24,7 @@ const meta: Meta = {
       description: {
         component: `Bottom navigation bar shown below \`64rem\`: a 62px regular glass pill, fixed 26px from each side and
 24px above \`env(safe-area-inset-bottom)\`, over a full width scroll edge fade to the ambient ground. One glass fill thumb
-slides under the active tab. An optional \`[tabIconActive]\` icon replaces the \`[tabIcon]\` one while its tab is active (a filled symbol for the current destination). \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
+slides under the active tab. Below \`64rem\` the bar minimizes to a 62px round button while the page scrolls down and expands on scroll up, at the top, on a tap or when a tab receives focus. An optional \`[tabIconActive]\` icon replaces the \`[tabIcon]\` one while its tab is active (a filled symbol for the current destination). \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
 
 The bar positions itself and the app pads the page content by the height it occupies so nothing hides
 behind it. While it is on the page the bar publishes that height (86px plus the safe area) as
@@ -138,6 +138,93 @@ export const ThumbSlidesToTheActiveTab: Story = {
     await expect(runs.every((name) => name === 'transform')).toBe(true);
     await expect(thumb().getBoundingClientRect().left).toBe(
       canvas.getByRole('link', { name: 'Holdings' }).getBoundingClientRect().left,
+    );
+  },
+};
+
+const scrollTo = async (top: number): Promise<void> => {
+  window.scrollTo({ top, behavior: 'instant' });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+};
+
+export const MinimizesOnScroll: Story = {
+  tags: ['!dev', '!autodocs'],
+  name: 'Minimizes on scroll down and expands on scroll up',
+  ...PHONE,
+  render: () => ({
+    template: `
+      <div style="height: 2400px"></div>
+      <nav ui-tab-bar aria-label="Main">
+        <a ui-tab active href="#">${ICON(HOME)}${ICON(HOME, 'tabIconActive', 'currentColor')}Portfolio</a>
+        <a ui-tab href="#">${ICON(HOME)}Holdings</a>
+      </nav>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const root = document.documentElement;
+    const full = canvasElement.querySelector<HTMLElement>('[data-tab-bar-full]')!;
+    const round = canvasElement.querySelector<HTMLElement>('[data-tab-bar-round]')!;
+    const opacity = (element: HTMLElement): number => Number(getComputedStyle(element).opacity);
+
+    await expect(root).not.toHaveAttribute('data-tab-bar-minimized');
+    await expect(opacity(full)).toBe(1);
+    await expect(opacity(round)).toBe(0);
+
+    await scrollTo(400);
+    await waitFor(() => expect(root).toHaveAttribute('data-tab-bar-minimized'));
+    await waitFor(() => expect(opacity(round)).toBe(1));
+    await expect(opacity(full)).toBe(0);
+    await expect(getComputedStyle(full).pointerEvents).toBe('none');
+    await expect(round.getBoundingClientRect().width).toBe(62);
+    await expect(round.getBoundingClientRect().left).toBe(26);
+    const band = full.getBoundingClientRect();
+    const beside = document.elementFromPoint(window.innerWidth - 40, band.top + band.height / 2);
+    await expect(canvasElement.querySelector('nav')!.contains(beside)).toBe(false);
+    await expect(round.querySelector('svg')).not.toBeNull();
+    await expect(root.style.getPropertyValue('--tab-bar-height')).toBe('calc(86px + env(safe-area-inset-bottom))');
+
+    await scrollTo(300);
+    await waitFor(() => expect(root).not.toHaveAttribute('data-tab-bar-minimized'));
+    await waitFor(() => expect(opacity(full)).toBe(1));
+    await expect(opacity(round)).toBe(0);
+
+    await scrollTo(600);
+    await waitFor(() => expect(root).toHaveAttribute('data-tab-bar-minimized'));
+    await scrollTo(0);
+    await waitFor(() => expect(root).not.toHaveAttribute('data-tab-bar-minimized'));
+  },
+};
+
+export const KeepsEveryTabFocusableWhileMinimized: Story = {
+  tags: ['!dev', '!autodocs'],
+  name: 'Keeps every tab focusable while minimized, and expands on focus',
+  ...PHONE,
+  render: () => ({
+    template: `
+      <div style="height: 2400px"></div>
+      <nav ui-tab-bar aria-label="Main">
+        <a ui-tab active href="#">Portfolio</a>
+        <a ui-tab href="#">Holdings</a>
+      </nav>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const root = document.documentElement;
+    const links = canvas.getAllByRole('link', { hidden: true });
+
+    await scrollTo(400);
+    await waitFor(() => expect(root).toHaveAttribute('data-tab-bar-minimized'));
+    await expect(links).toHaveLength(2);
+    for (const link of links) {
+      await expect(link.tabIndex).toBe(0);
+    }
+
+    await userEvent.tab();
+    await expect(links[0]).toHaveFocus();
+    await waitFor(() => expect(root).not.toHaveAttribute('data-tab-bar-minimized'));
+    await waitFor(() =>
+      expect(Number(getComputedStyle(links[0].closest<HTMLElement>('[data-tab-bar-full]')!).opacity)).toBe(1),
     );
   },
 };

@@ -59,7 +59,7 @@ describe('UiTabBar', () => {
     expect(fade?.className).not.toContain('mask');
     expect(fade?.className).not.toContain('-z-10');
     expect(container.querySelector('nav')?.firstElementChild).toBe(fade);
-    expect(fade?.nextElementSibling).toBe(container.querySelector('[data-tab-bar-pill]'));
+    expect(fade?.nextElementSibling).toBe(container.querySelector('[data-tab-bar-full]'));
   });
 
   it('keeps the active tab free of any fill and keeps its forced colors indicator', async () => {
