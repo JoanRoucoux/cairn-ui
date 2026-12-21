@@ -154,8 +154,8 @@ export const WithoutHeader: Story = {
 
 export const Opens: Story = {
   name: 'Opens against the right edge',
-  tags: hidden,
   ...DESKTOP,
+  tags: hidden,
   play: async ({ canvasElement }) => {
     const drawer = await openDrawer(canvasElement);
     const box = drawer.getBoundingClientRect();
@@ -176,8 +176,8 @@ export const Opens: Story = {
 
 export const OpenOnLoad: Story = {
   name: 'Open on load, no outline on the panel',
-  tags: hidden,
   ...DESKTOP,
+  tags: hidden,
   args: { open: true, closeLabel: undefined },
   play: async ({ canvasElement }) => {
     const drawer = await within(canvasElement).findByRole('dialog', { name: 'Northwind World' });
@@ -189,8 +189,8 @@ export const OpenOnLoad: Story = {
 };
 
 export const EscapeCloses: Story = {
-  tags: hidden,
   ...DESKTOP,
+  tags: hidden,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -202,8 +202,8 @@ export const EscapeCloses: Story = {
 };
 
 export const CrossCloses: Story = {
-  tags: hidden,
   ...DESKTOP,
+  tags: hidden,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const drawer = await openDrawer(canvasElement);
@@ -216,8 +216,8 @@ export const CrossCloses: Story = {
 };
 
 export const VeilCloses: Story = {
-  tags: hidden,
   ...DESKTOP,
+  tags: hidden,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const drawer = await openDrawer(canvasElement);
@@ -231,8 +231,8 @@ export const VeilCloses: Story = {
 
 export const ScrollsAlone: Story = {
   name: 'Scrolls on its own, the page stays put',
-  tags: hidden,
   ...DESKTOP,
+  tags: hidden,
   args: { open: true },
   render: (args) => ({
     props: { ...args, rows: Array.from({ length: 40 }, (_, index) => index + 1) },
@@ -270,8 +270,8 @@ export const ScrollsAlone: Story = {
 
 export const DialogOverDrawer: Story = {
   name: 'A dialog over the drawer, Escape twice',
-  tags: hidden,
   ...DESKTOP,
+  tags: hidden,
   render: () => ({ template: `<ui-drawer-stack-demo />` }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -322,8 +322,8 @@ export const DialogOverDrawer: Story = {
 
 export const DialogOverDrawerOpen: Story = {
   name: 'A dialog over the drawer, both open',
-  tags: hidden,
   ...DESKTOP,
+  tags: hidden,
   render: () => ({ template: `<ui-drawer-stack-demo stacked />` }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

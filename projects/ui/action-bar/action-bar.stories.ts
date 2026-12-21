@@ -104,8 +104,8 @@ export const OnALongPage: Story = {
 
 export const ShownBelowTheDesktopBreakpoint: Story = {
   name: 'Shown on a narrow viewport',
-  tags: ['!dev', '!autodocs'],
   ...PHONE,
+  tags: ['!dev', '!autodocs'],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -116,8 +116,8 @@ export const ShownBelowTheDesktopBreakpoint: Story = {
 
 export const StaysAboveTheMinimizedTabBar: Story = {
   name: 'Stays above the minimized tab bar button',
-  tags: ['!dev', '!autodocs'],
   ...PHONE,
+  tags: ['!dev', '!autodocs'],
   render: () => ({
     template: `
       <div style="height: 2400px"></div>

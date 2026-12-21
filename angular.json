@@ -15,16 +15,28 @@
       "prefix": "ui",
       "architect": {
         "build": {
-          "builder": "@angular/build:ng-packagr",
+          "builder": "@angular/build:library",
           "configurations": {
             "production": {
               "tsConfig": "projects/ui/tsconfig.lib.prod.json"
             },
             "development": {
-              "tsConfig": "projects/ui/tsconfig.lib.json"
+              "compilationMode": "full"
             }
           },
-          "defaultConfiguration": "production"
+          "defaultConfiguration": "production",
+          "options": {
+            "tsConfig": "projects/ui/tsconfig.lib.json",
+            "outputPath": "dist/ui",
+            "assets": [
+              {
+                "glob": "./styles/**/*",
+                "input": "projects/ui"
+              },
+              "projects/ui/CHANGELOG.md"
+            ],
+            "allowedNonPeerDependencies": ["d3-scale", "d3-shape"]
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test",

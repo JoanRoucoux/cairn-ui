@@ -133,8 +133,8 @@ export const Default: Story = {};
 
 export const BandHover: Story = {
   name: 'Band hover fill, faded like the rows',
-  tags: ['!dev', '!autodocs'],
   ...DESKTOP,
+  tags: ['!dev', '!autodocs'],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const band = getComputedStyle(canvas.getByRole('button', { name: /Northwind PEA/ }));
@@ -151,8 +151,8 @@ export const BandHover: Story = {
 
 export const HeldOpen: Story = {
   name: 'Held open by a filter',
-  tags: ['!dev', '!autodocs'],
   ...DESKTOP,
+  tags: ['!dev', '!autodocs'],
   args: { locked: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

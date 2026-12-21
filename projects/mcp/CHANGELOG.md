@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.6
+
+### Changed
+
+- `@modelcontextprotocol/sdk` goes from 1.32.2 to 1.32.3.
+- The bundled snapshot describes `@joanroucoux/cairn-ui` 0.16.1 instead of 0.16.0.
+
 ## 0.1.5
 
 ### Changed

@@ -99,8 +99,8 @@ export const Static: Story = {
 
 export const HeldOpenByAFilter: Story = {
   name: 'Held open ignores the click and keeps the default cursor',
-  tags: ['!dev', '!autodocs'],
   ...PHONE,
+  tags: ['!dev', '!autodocs'],
   args: { toggleDisabled: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

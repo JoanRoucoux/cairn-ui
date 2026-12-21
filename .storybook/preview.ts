@@ -4,6 +4,7 @@ import { getPreferredColorScheme } from 'storybook/theming';
 
 import '../projects/ui/styles/fonts.css';
 import './preview.css';
+import { testRunAnnotations } from './test-run';
 import { cairnStorybookTheme } from './theme';
 
 const preview: Preview = {
@@ -23,20 +24,10 @@ const preview: Preview = {
     controls: { expanded: true },
     a11y: { test: 'error' },
     docs: { theme: cairnStorybookTheme(getPreferredColorScheme()) },
-    options: {
-      storySort: {
-        order: [
-          'Foundations',
-          ['Overview', 'Colors', 'Materials', 'Typography'],
-          'Inputs',
-          'Data display',
-          'Surfaces',
-          'Feedback',
-        ],
-      },
-    },
   },
   tags: ['autodocs'],
+  beforeEach: testRunAnnotations.beforeEach,
+  afterEach: testRunAnnotations.afterEach,
 };
 
 export default preview;

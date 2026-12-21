@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.1
+
+### Changed
+
+- The package is built with the `@angular/build:library` builder instead of ng-packagr. Entry points and import paths are unchanged.
+- `tslib` is no longer a dependency of the package.
+- The published `package.json` now declares `main` and `types`, next to `module` and `typings`.
+- `d3-scale` goes from 4.0.2 to 4.0.3 and `d3-shape` from 3.2.0 to 3.2.1, the versions the library is tested against.
+
 ## 0.16.0
 
 ### Added

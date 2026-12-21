@@ -25,6 +25,18 @@ const config: StorybookConfig = {
     sidebarOnboardingChecklist: false,
     menuOnboardingChecklist: false,
   },
+  storySorts: [
+    {
+      order: [
+        'Foundations',
+        ['Overview', 'Colors', 'Materials', 'Typography'],
+        'Inputs',
+        'Data display',
+        'Surfaces',
+        'Feedback',
+      ],
+    },
+  ],
 };
 
 export default config;

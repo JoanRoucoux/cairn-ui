@@ -1,10 +1,13 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const uiDir = join(dirname(expect.getState().testPath ?? ''), '..');
-const entries = readdirSync(uiDir, { withFileTypes: true }).filter(
-  (entry) => entry.isDirectory() && existsSync(join(uiDir, entry.name, 'ng-package.json')),
-);
+const { exports } = JSON.parse(readFileSync(join(uiDir, 'package.json'), 'utf8')) as {
+  exports: Record<string, unknown>;
+};
+const entries = Object.values(exports)
+  .filter((target): target is string => typeof target === 'string' && target.endsWith('/index.ts'))
+  .map((target) => dirname(target));
 
 const sources = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -21,8 +24,10 @@ const NOT_A_CLASS = /(ui-[a-z-]+-|--ramp-)$/;
 
 describe('Tailwind class literals', () => {
   it('never glue a class token to an interpolation, which the scanner of a consumer build cannot see', () => {
+    expect(entries).not.toEqual([]);
+
     const offenders = entries
-      .flatMap((entry) => sources(join(uiDir, entry.name)))
+      .flatMap((entry) => sources(join(uiDir, entry)))
       .flatMap((file) =>
         readFileSync(file, 'utf8')
           .split('\n')

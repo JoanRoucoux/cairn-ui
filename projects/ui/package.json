@@ -1,6 +1,6 @@
 {
   "name": "@joanroucoux/cairn-ui",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Cairn UI: a monochrome, accessible Angular design system.",
   "keywords": [
     "angular",
@@ -32,9 +32,8 @@
     "@angular/core": "^22.0.0"
   },
   "dependencies": {
-    "d3-scale": "4.0.2",
-    "d3-shape": "3.2.0",
-    "tslib": "2.8.1"
+    "d3-scale": "4.0.3",
+    "d3-shape": "3.2.1"
   },
   "sideEffects": false,
   "exports": {
@@ -43,6 +42,50 @@
     },
     "./mcp-manifest.json": {
       "default": "./mcp-manifest.json"
-    }
+    },
+    ".": "./src/public-api.ts",
+    "./action-bar": "./action-bar/index.ts",
+    "./alert": "./alert/index.ts",
+    "./amount": "./amount/index.ts",
+    "./announcer": "./announcer/index.ts",
+    "./app-bar": "./app-bar/index.ts",
+    "./async": "./async/index.ts",
+    "./avatar": "./avatar/index.ts",
+    "./back-link": "./back-link/index.ts",
+    "./badge": "./badge/index.ts",
+    "./button": "./button/index.ts",
+    "./card": "./card/index.ts",
+    "./choice-chips": "./choice-chips/index.ts",
+    "./control": "./control/index.ts",
+    "./delta": "./delta/index.ts",
+    "./dialog": "./dialog/index.ts",
+    "./donut": "./donut/index.ts",
+    "./drawer": "./drawer/index.ts",
+    "./empty": "./empty/index.ts",
+    "./external-link": "./external-link/index.ts",
+    "./fact": "./fact/index.ts",
+    "./field": "./field/index.ts",
+    "./filter-chips": "./filter-chips/index.ts",
+    "./group-header": "./group-header/index.ts",
+    "./icon-toggle": "./icon-toggle/index.ts",
+    "./input": "./input/index.ts",
+    "./line-chart": "./line-chart/index.ts",
+    "./menu": "./menu/index.ts",
+    "./meter": "./meter/index.ts",
+    "./motion": "./motion/index.ts",
+    "./nav-item": "./nav-item/index.ts",
+    "./result-group": "./result-group/index.ts",
+    "./row": "./row/index.ts",
+    "./scroll": "./scroll/index.ts",
+    "./segmented": "./segmented/index.ts",
+    "./select": "./select/index.ts",
+    "./select-pill": "./select-pill/index.ts",
+    "./skeleton": "./skeleton/index.ts",
+    "./stale-link": "./stale-link/index.ts",
+    "./stat": "./stat/index.ts",
+    "./switch": "./switch/index.ts",
+    "./tab-bar": "./tab-bar/index.ts",
+    "./table": "./table/index.ts",
+    "./toast": "./toast/index.ts"
   }
 }

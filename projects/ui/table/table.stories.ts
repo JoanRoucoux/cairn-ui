@@ -155,7 +155,6 @@ export const Default: Story = {};
 
 export const Narrow: Story = {
   name: 'Secondary columns fold into the row subtitle under 1024px',
-  tags: ['!dev', '!autodocs'],
   render: () => ({
     props: { groups: GROUPS },
     template: `
@@ -221,6 +220,7 @@ export const Narrow: Story = {
     `,
   }),
   ...TABLET,
+  tags: ['!dev', '!autodocs'],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 

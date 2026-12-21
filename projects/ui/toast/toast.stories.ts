@@ -165,15 +165,15 @@ export const Default: Story = {};
 
 export const ShowsAToast: Story = {
   name: 'Shows a toast with its transition',
-  tags: hidden,
   ...DESKTOP,
+  tags: hidden,
   play,
 };
 
 export const Phone: Story = {
   name: 'Above the tab bar on a phone',
-  tags: hidden,
   ...PHONE,
+  tags: hidden,
   play: async (context) => {
     await play(context);
     await gapAbove(context.canvasElement, '[ui-tab-bar]');
@@ -182,8 +182,8 @@ export const Phone: Story = {
 
 export const PhoneWithActionBar: Story = {
   name: 'Above the action bar on a phone',
-  tags: hidden,
   ...PHONE,
+  tags: hidden,
   render: () => ({ template: '<ui-toast-demo [actionBar]="true" />' }),
   play: async (context) => {
     await play(context);
@@ -193,8 +193,8 @@ export const PhoneWithActionBar: Story = {
 
 export const OverDialog: Story = {
   name: 'Over a modal dialog',
-  tags: hidden,
   ...DESKTOP,
+  tags: hidden,
   render: () => ({ template: '<ui-toast-demo [dialog]="true" />' }),
   play: async ({ canvasElement }) => {
     const status = within(canvasElement).getByRole('status');
@@ -209,8 +209,8 @@ export const OverDialog: Story = {
 
 export const BesideSidebar: Story = {
   name: 'Centered beside a sidebar',
-  tags: hidden,
   ...DESKTOP,
+  tags: hidden,
   render: () => ({ template: '<div style="--sidebar-width: 240px"><ui-toast-demo /></div>' }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

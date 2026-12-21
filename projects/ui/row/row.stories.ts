@@ -255,8 +255,8 @@ export const TrailingActionSitsBesideTheRow: Story = {
 export const DenseOnDesktop: Story = {
   ...Dense,
   name: 'Dense row keeps 56 px on a wide viewport',
-  tags: ['!dev', '!autodocs'],
   ...DESKTOP,
+  tags: ['!dev', '!autodocs'],
   play: async ({ canvasElement }) => {
     const row = within(canvasElement).getByRole('button', { name: /Amundi MSCI World/ });
 

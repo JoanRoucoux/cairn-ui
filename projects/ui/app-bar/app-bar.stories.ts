@@ -82,8 +82,8 @@ export const Default: Story = {};
 
 export const CompactTitleOnPhone: Story = {
   name: 'Compact title appears once the large title scrolls under the bar',
-  tags: ['!dev', '!autodocs'],
   ...PHONE,
+  tags: ['!dev', '!autodocs'],
   play: async ({ canvasElement }) => {
     const bar = canvasElement.querySelector('header')!;
     const layer = bar.querySelector<HTMLElement>('[data-app-bar-layer]')!;
