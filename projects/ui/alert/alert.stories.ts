@@ -127,13 +127,13 @@ const appearing = (fadeIn: boolean): Story => ({
 });
 
 export const FadesInAfterASubmit: Story = {
-  tags: ['!dev', '!autodocs'],
   name: 'Fades in after a submit',
   ...appearing(true),
+  tags: ['!dev', '!autodocs'],
 };
 
 export const ShowsAtOnceWithoutFadeIn: Story = {
-  tags: ['!dev', '!autodocs'],
   name: 'Shows at once with fadeIn off',
   ...appearing(false),
+  tags: ['!dev', '!autodocs'],
 };

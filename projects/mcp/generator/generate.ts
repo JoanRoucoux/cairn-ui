@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import ts from 'typescript';
 
 import { type Entry, type Foundation, MANIFEST_SCHEMA_VERSION, type Manifest, type Token } from '../src/manifest.ts';
@@ -17,7 +17,12 @@ export type GenerateOptions = {
   storybookUrl: string;
 };
 
-type PackageJson = { name: string; version: string; peerDependencies?: Record<string, string> };
+type PackageJson = {
+  name: string;
+  version: string;
+  peerDependencies?: Record<string, string>;
+  exports?: Record<string, unknown>;
+};
 
 export type GenerateResult = {
   manifest: Manifest;
@@ -32,9 +37,14 @@ export function generateManifest({ uiRoot, storybookUrl }: GenerateOptions): Gen
   const read = (path: string): string => readFileSync(join(uiRoot, path), 'utf8');
   const pkg = JSON.parse(read('package.json')) as PackageJson;
   const program = createProgram(join(uiRoot, 'tsconfig.lib.json'));
-  const entries = entryFolders(uiRoot).map((name) =>
+  const entries = entryFolders(pkg).map((name) =>
     readEntry(program, uiRoot, name, `${pkg.name}/${name}`, storybookUrl, report),
   );
+
+  if (!entries.length) {
+    report(join(uiRoot, 'package.json'), 'exports no entry point');
+  }
+
   const tokens = readTokens(read('styles/tokens.css'), read('styles/theme.css'));
 
   applyRoles(tokens, join(uiRoot, 'docs/colors.mdx'), 'tokens', 1, report);
@@ -85,11 +95,10 @@ function applyRoles(tokens: Token[], page: string, exportName: string, roleIndex
   }
 }
 
-/** Every folder holding an `ng-package.json`, that is every secondary entry point. */
-function entryFolders(uiRoot: string): string[] {
-  return readdirSync(uiRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(uiRoot, entry.name, 'ng-package.json')))
-    .map((entry) => entry.name)
+function entryFolders({ exports = {} }: PackageJson): string[] {
+  return Object.values(exports)
+    .filter((target): target is string => typeof target === 'string' && target.endsWith('/index.ts'))
+    .map((target) => dirname(target).replace('./', ''))
     .sort();
 }
 

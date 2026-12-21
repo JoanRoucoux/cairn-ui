@@ -2,21 +2,25 @@ import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { storybookAngularVitest } from '@storybook/angular-vite/vitest';
 import { playwright } from '@vitest/browser-playwright';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { type TestProjectInlineConfiguration, defineConfig } from 'vitest/config';
 
 const dirname = fileURLToPath(new URL('.', import.meta.url));
 
-const storybookProject = (name: string, setupFile: string) => ({
-  extends: false as const,
-  plugins: [storybookAngularVitest({ zoneless: true }), storybookTest({ configDir: dirname })],
+const storybookProject = (
+  name: string,
+  options: { initialGlobals?: Record<string, unknown> } = {},
+): TestProjectInlineConfiguration => ({
+  extends: false,
+  plugins: [storybookAngularVitest({ zoneless: true }), storybookTest({ configDir: dirname, ...options })],
   test: {
     name,
-    setupFiles: [`${dirname}${setupFile}`],
+    setupFiles: [`${dirname}vitest.setup.ts`],
     browser: {
       enabled: true,
+      api: { allowExec: true, allowWrite: true },
       headless: true,
       provider: playwright(),
-      instances: [{ browser: 'chromium' as const }],
+      instances: [{ browser: 'chromium' }],
     },
   },
 });
@@ -24,8 +28,8 @@ const storybookProject = (name: string, setupFile: string) => ({
 export default defineConfig({
   test: {
     projects: [
-      storybookProject('storybook', 'vitest.setup.ts'),
-      storybookProject('storybook-dark', 'vitest.setup.dark.ts'),
+      storybookProject('storybook'),
+      storybookProject('storybook-dark', { initialGlobals: { theme: 'dark' } }),
     ],
   },
 });

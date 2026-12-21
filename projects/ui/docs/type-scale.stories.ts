@@ -62,9 +62,9 @@ const tracking = (canvasElement: HTMLElement, text: string): string =>
   getComputedStyle(within(canvasElement).getByText(text)).letterSpacing;
 
 export const SwitchedToLabelOnDesktop: Story = {
-  tags: ['!dev', '!autodocs'],
   name: 'Caption then label at 1440, tracking normal',
   ...DESKTOP,
+  tags: ['!dev', '!autodocs'],
   play: async ({ canvasElement }) => {
     await expect(tracking(canvasElement, 'text-label')).toBe('normal');
     await expect(tracking(canvasElement, 'Caption under 64rem, label from 64rem')).toBe('normal');
@@ -72,9 +72,9 @@ export const SwitchedToLabelOnDesktop: Story = {
 };
 
 export const CaptionOnIphone: Story = {
-  tags: ['!dev', '!autodocs'],
   name: 'Caption at 390, tracking 0.01em',
   ...PHONE,
+  tags: ['!dev', '!autodocs'],
   play: async ({ canvasElement }) => {
     await expect(tracking(canvasElement, 'Caption under 64rem, label from 64rem')).toBe('0.12px');
   },

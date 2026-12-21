@@ -106,7 +106,7 @@ contrast at both ends.
 ## Contributing a component
 
 Components live one per folder in `projects/ui/`, each with its implementation, its spec and
-its stories side by side, and each one an entry point of its own (`ng-package.json` and `index.ts`),
+its stories side by side, and each one an entry point of its own (`index.ts`, declared in the `exports` of `projects/ui/package.json`),
 imported as `@joanroucoux/cairn-ui/<folder>`. `badge`, `button`
 and `input` are the reference implementations to copy the shape from: standalone, zoneless, signal
 `input()`s, and Tailwind utilities that read the tokens instead of hardcoding a color.

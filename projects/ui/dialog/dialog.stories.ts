@@ -208,8 +208,8 @@ export const LongBody: Story = { ...longBody, name: 'Long body that scrolls' };
 export const SheetFitsTheScreen: Story = {
   ...longBody,
   name: 'Sheet fits the screen',
-  tags: hidden,
   ...PHONE,
+  tags: hidden,
   play: sheetFitsTheScreen,
 };
 
@@ -276,25 +276,25 @@ const newAccount: Story = {
 
 export const TradeDesktopHeader: Story = {
   name: 'Title and cross aligned from the top under a subtitle',
-  tags: hidden,
   ...DESKTOP,
   ...trade,
+  tags: hidden,
   play: headerTopped,
 };
 
 export const NewAccountDesktopHeader: Story = {
   name: 'Title and cross centered on a desktop',
-  tags: hidden,
   ...DESKTOP,
   ...newAccount,
+  tags: hidden,
   play: headerCentered,
 };
 
 export const NewAccountSheetHeader: Story = {
   name: 'Title and cross centered on a sheet',
-  tags: hidden,
   ...PHONE,
   ...newAccount,
+  tags: hidden,
   play: headerCentered,
 };
 
@@ -308,56 +308,56 @@ const addHolding = (results: number): Story => ({
 
 export const AddHoldingDesktopFewResults: Story = {
   name: 'Desktop dialog centered with few results',
-  tags: hidden,
   ...DESKTOP,
   ...addHolding(2),
+  tags: hidden,
   play: desktopCentered,
 };
 
 export const AddHoldingDesktopManyResultsShortScreen: Story = {
   name: 'Desktop dialog capped on a short screen with many results',
-  tags: hidden,
   ...DESKTOP_650,
   ...addHolding(30),
+  tags: hidden,
   play: desktopCentered,
 };
 
 export const AddHoldingSheetFewResults: Story = {
   name: 'Full sheet stays fixed with few results',
-  tags: hidden,
   ...PHONE,
   ...addHolding(1),
+  tags: hidden,
   play: sheetStaysFixed,
 };
 
 export const AddHoldingSheetManyResults: Story = {
   name: 'Full sheet stays fixed with many results',
-  tags: hidden,
   ...PHONE,
   ...addHolding(30),
+  tags: hidden,
   play: sheetStaysFixed,
 };
 
 export const ConfirmWithoutActions: Story = {
   name: 'Confirm without actions on a desktop',
-  tags: hidden,
   args: { ...Confirm.args },
   ...DESKTOP,
+  tags: hidden,
   render: (args) => ({ props: args, template: confirmTemplate(false) }),
   play: emptyFooterUnpadded,
 };
 
 export const ConfirmWithoutActionsSheet: Story = {
   ...ConfirmWithoutActions,
-  tags: ['!dev', '!autodocs'],
   name: 'Confirm without actions on a sheet',
   ...PHONE,
+  tags: ['!dev', '!autodocs'],
 };
 
 export const TextOnlyScrollingBody: Story = {
   name: 'Text-only body that scrolls (keyboard reachable)',
-  tags: hidden,
   ...PHONE_420,
+  tags: hidden,
   args: { heading: 'Conditions', closeLabel: 'Close', variant: 'confirm', width: '488px', open: true },
   render: (args) => ({
     props: { ...args, paragraphs: Array.from({ length: 12 }, (_, index) => index + 1) },
@@ -387,8 +387,8 @@ export const KeptMountedUntilClosed: Story = {
 
 export const SheetDragToDismiss: Story = {
   ...KeptMountedUntilClosed,
-  tags: ['!dev', '!autodocs'],
   name: 'Sheet has drag grips',
   ...PHONE,
+  tags: ['!dev', '!autodocs'],
   play: sheetHasGrips,
 };

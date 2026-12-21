@@ -116,7 +116,11 @@ describe('generateManifest on projects/ui', () => {
 describe('generateManifest on an incomplete library', () => {
   it('lists what is missing', () => {
     const uiRoot = temporaryTree({
-      'package.json': JSON.stringify({ name: '@scope/ui', version: '1.0.0' }),
+      'package.json': JSON.stringify({
+        name: '@scope/ui',
+        version: '1.0.0',
+        exports: { './helpers': './helpers/index.ts', './card': './card/index.ts' },
+      }),
       'tsconfig.lib.json': JSON.stringify({ compilerOptions: { experimentalDecorators: true }, include: ['**/*.ts'] }),
       'README.md': '# UI',
       'styles/tokens.css': ':root { --background: light-dark(#fff, #000); --text-title: 1.25rem; }',
@@ -125,7 +129,6 @@ describe('generateManifest on an incomplete library', () => {
       'docs/typography.mdx': TYPOGRAPHY,
       'docs/untitled.mdx': '# Untitled',
       'docs/overview.mdx': '<Meta title="Foundations/Overview" />\n\n# Overview',
-      'card/ng-package.json': '{}',
       'card/index.ts': `
         /**
          * A card.
@@ -136,7 +139,6 @@ describe('generateManifest on an incomplete library', () => {
         @Component({ selector: 'ui-card' })
         export class UiCard {}
       `,
-      'helpers/ng-package.json': '{}',
       'helpers/index.ts': 'export const HELPERS = 1;',
       'not-an-entry/index.ts': 'export const NOTHING = 1;',
     });
@@ -157,7 +159,12 @@ describe('generateManifest on an incomplete library', () => {
 
   it('reports a role given to a token the sheet does not declare', () => {
     const uiRoot = temporaryTree({
-      'package.json': JSON.stringify({ name: '@scope/ui', version: '1.0.0', peerDependencies: { a: '1' } }),
+      'package.json': JSON.stringify({
+        name: '@scope/ui',
+        version: '1.0.0',
+        peerDependencies: { a: '1' },
+        exports: { './styles/*': { default: './styles/*' }, './button': './button/index.ts' },
+      }),
       'tsconfig.lib.json': JSON.stringify({ include: ['**/*.ts'] }),
       'README.md': '# UI\n\n## Setup\n\nImport it.',
       'styles/tokens.css': ':root { --background: light-dark(#fff, #000); --text-title: 1.25rem; }',
@@ -165,7 +172,6 @@ describe('generateManifest on an incomplete library', () => {
       'docs/colors.mdx':
         "export const tokens = [\n  ['background', 'Page'],\n  ['ghost', 'Gone'],\n  ['background'],\n];",
       'docs/typography.mdx': TYPOGRAPHY,
-      'button/ng-package.json': '{}',
       'button/index.ts': 'export {};',
       'button/button.stories.ts': "export default { title: 'Inputs/Button' };",
     });
@@ -182,6 +188,23 @@ describe('generateManifest on an incomplete library', () => {
       'colors.mdx: exports tokens, which no table renders',
       'colors.mdx: has no <Meta title="..." />',
     ]);
+  });
+
+  it('reports a package that exports no entry point', () => {
+    const uiRoot = temporaryTree({
+      'package.json': JSON.stringify({ name: '@scope/ui', version: '1.0.0' }),
+      'tsconfig.lib.json': JSON.stringify({ include: ['**/*.ts'] }),
+      'README.md': '# UI\n\n## Setup\n\nImport it.',
+      'styles/tokens.css': ':root { --text-title: 1.25rem; }',
+      'styles/theme.css': '',
+      'docs/colors.mdx': '<Meta title="Foundations/Colors" />\n\nexport const tokens = [];',
+      'docs/typography.mdx': TYPOGRAPHY,
+      'index.ts': 'export {};',
+    });
+
+    const { problems } = generateManifest({ uiRoot, storybookUrl: URL_BASE });
+
+    expect(problems.map(short)).toContain('package.json: exports no entry point');
   });
 
   it('throws on a tsconfig it cannot read', () => {

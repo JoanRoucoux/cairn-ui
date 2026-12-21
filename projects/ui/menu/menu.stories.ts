@@ -192,8 +192,8 @@ export const FixedWidth: StoryObj<{ width: number }> = {
 
 export const LongLabelOnIphone: Story = {
   name: 'Long label beside the right edge of a narrow screen',
-  tags: hidden,
   ...PHONE,
+  tags: hidden,
   parameters: { ...PHONE.parameters, layout: 'fullscreen' },
   render: () => ({
     template: `

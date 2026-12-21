@@ -81,9 +81,9 @@ type Story = StoryObj;
 export const Default: Story = {};
 
 export const FloatsAboveThePhoneEdge: Story = {
-  tags: ['!dev', '!autodocs'],
   name: 'Floats inside the phone edges',
   ...PHONE,
+  tags: ['!dev', '!autodocs'],
   render: () => ({
     template: `<nav ui-tab-bar><a ui-tab active href="#">Portfolio</a><a ui-tab href="#">Holdings</a></nav>`,
   }),
@@ -148,9 +148,9 @@ const scrollTo = async (top: number): Promise<void> => {
 };
 
 export const MinimizesOnScroll: Story = {
-  tags: ['!dev', '!autodocs'],
   name: 'Minimizes on scroll down and expands on scroll up',
   ...PHONE,
+  tags: ['!dev', '!autodocs'],
   render: () => ({
     template: `
       <div style="height: 2400px"></div>
@@ -196,9 +196,9 @@ export const MinimizesOnScroll: Story = {
 };
 
 export const KeepsEveryTabFocusableWhileMinimized: Story = {
-  tags: ['!dev', '!autodocs'],
   name: 'Keeps every tab focusable while minimized, and expands on focus',
   ...PHONE,
+  tags: ['!dev', '!autodocs'],
   render: () => ({
     template: `
       <div style="height: 2400px"></div>

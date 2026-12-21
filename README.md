@@ -85,7 +85,7 @@ Light and dark follow the operating system through `light-dark()`; to force a sc
 
 ## Components
 
-39 entry points. The subpath of a folder is `@joanroucoux/cairn-ui/<folder>`. Beside the components, most folders also export their option tuples (`BUTTON_VARIANTS`...) and types.
+43 entry points. The subpath of a folder is `@joanroucoux/cairn-ui/<folder>`. Beside the components, most folders also export their option tuples (`BUTTON_VARIANTS`...) and types.
 
 ### Forms and inputs
 
@@ -195,14 +195,14 @@ The host, the shared proxy and the monitoring are managed in [infra](https://git
 | TypeScript                            | 6                         | Language                                                 |
 | Tailwind CSS                          | 4                         | Utilities generated from the CSS tokens                  |
 | d3-scale, d3-shape                    | 4, 3                      | Scales and paths of the charts                           |
-| ng-packagr                            | 22                        | Angular Package Format build, one entry point per folder |
-| Storybook (`@storybook/angular-vite`) | 10                        | Development surface, documentation and interaction tests |
-| Storybook a11y addon (axe)            | 10                        | Accessibility check of every story                       |
-| Vitest                                | 5                         | Unit tests, with jsdom 30                                |
+| @angular/build:library                | 22                        | Angular Package Format build, one entry point per folder |
+| Storybook (`@storybook/angular-vite`) | 11                        | Development surface, documentation and interaction tests |
+| Storybook a11y addon (axe)            | 11                        | Accessibility check of every story                       |
+| Vitest                                | 5                         | Unit tests, with jsdom 31                                |
 | Angular Testing Library               | 19                        | Component tests by role and label                        |
 | Playwright                            | 1                         | Chromium for the Storybook test runner                   |
 | Model Context Protocol SDK            | 1                         | MCP server                                               |
-| Sheriff                               | 0.20                      | Module boundaries, enforced by lint                      |
+| Sheriff                               | 0.21                      | Module boundaries, enforced by lint                      |
 | ESLint                                | 10                        | Lint                                                     |
 | Prettier                              | 3                         | Formatting                                               |
 | pnpm                                  | 11                        | Package manager                                          |

@@ -167,38 +167,38 @@ const chosenThenCleared: Story['play'] = async ({ canvasElement }) => {
 };
 
 export const AccountSelectorAtRest390: Story = {
-  tags: ['!dev', '!autodocs'],
   ...accountRow(PHONE, atRest),
+  tags: ['!dev', '!autodocs'],
   name: 'Leading selector at rest on a narrow viewport (scrolls, selector first; needs touch emulation)',
 };
 
 export const AccountSelectorAtRest1440: Story = {
-  tags: ['!dev', '!autodocs'],
   ...accountRow(DESKTOP, atRest),
+  tags: ['!dev', '!autodocs'],
   name: 'Leading selector at rest on a wide viewport (wraps)',
 };
 
 export const AccountSelectorOpen390: Story = {
-  tags: ['!dev', '!autodocs'],
   ...accountRow(PHONE, opened),
+  tags: ['!dev', '!autodocs'],
   name: 'Leading selector menu opens as a sheet on a narrow viewport',
 };
 
 export const AccountSelectorOpen1440: Story = {
-  tags: ['!dev', '!autodocs'],
   ...accountRow(DESKTOP, opened),
+  tags: ['!dev', '!autodocs'],
   name: 'Leading selector menu opens as a popover on a wide viewport',
 };
 
 export const AccountSelectorChosen390: Story = {
-  tags: ['!dev', '!autodocs'],
   ...accountRow(PHONE, chosenThenCleared),
+  tags: ['!dev', '!autodocs'],
   name: 'Leading selector choice cleared with the cross returns focus, narrow viewport',
 };
 
 export const AccountSelectorChosen1440: Story = {
-  tags: ['!dev', '!autodocs'],
   ...accountRow(DESKTOP, chosenThenCleared),
+  tags: ['!dev', '!autodocs'],
   name: 'Leading selector choice cleared with the cross returns focus, wide viewport',
 };
 
