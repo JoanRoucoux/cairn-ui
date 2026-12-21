@@ -225,7 +225,7 @@ The host, the shared proxy and the monitoring are managed in [infra](https://git
 
 ## Development
 
-Prerequisites: Node 24 (see `.nvmrc`) and pnpm.
+Prerequisites: Node 26 (see `.nvmrc`) and pnpm.
 
 ```bash
 pnpm install

@@ -1,4 +1,4 @@
-import type { SheriffConfig } from '@softarc/sheriff-core';
+import type { SheriffConfig } from '@sheriff-arch/sheriff-core';
 
 export const config: SheriffConfig = {
   entryFile: 'projects/ui/src/public-api.ts',
