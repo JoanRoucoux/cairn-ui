@@ -8,7 +8,7 @@ Cairn UI, the Angular 22 design system published as `@joanroucoux/cairn-ui`: a c
 
 `projects/mcp` holds the MCP server that describes the library to coding agents, published separately as `@joanroucoux/cairn-ui-mcp`, and the generator of `mcp-manifest.json`, the machine-readable description of the library the server answers from.
 
-Package manager: **pnpm** (version pinned in the `packageManager` field of package.json). Node 24 (`.nvmrc`).
+Package manager: **pnpm** (version pinned in the `packageManager` field of package.json). Node 26 (`.nvmrc`).
 
 ## Commands
 
