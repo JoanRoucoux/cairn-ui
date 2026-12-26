@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.1
+
+### Fixed
+
+- `ui-tab-bar` no longer folds or unfolds as an empty bar: the row of tabs slides as one strip behind the closing glass, nothing is delayed, labels no longer show through the thumb, and the shadow closes with the glass instead of fading out halfway. `data-tab-bar-round-shadow` is gone.
+- `injectScrollState` keeps `y` within the page while it bounces past an end, so the bounce at the bottom of a page no longer reads as a scroll up (which unfolded the tab bar on iOS).
+
 ## 0.17.0
 
 ### Added

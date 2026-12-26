@@ -60,6 +60,25 @@ describe('injectScrollState', () => {
     expect(state.atTop()).toBe(true);
   });
 
+  it('keeps its direction and position through the bounce past either end of the page', () => {
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(window.innerHeight + 500);
+    const state = create();
+
+    scrollTo(480);
+    scrollTo(560);
+    expect(state.y()).toBe(500);
+    scrollTo(520);
+    scrollTo(500);
+    expect(state.direction()).toBe('down');
+
+    scrollTo(20);
+    scrollTo(-60);
+    expect(state.y()).toBe(0);
+    scrollTo(-20);
+    scrollTo(0);
+    expect(state.direction()).toBe('up');
+  });
+
   it('reads once per animation frame however many scroll events arrive', () => {
     const state = create();
 

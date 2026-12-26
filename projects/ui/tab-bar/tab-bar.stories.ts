@@ -24,7 +24,7 @@ const meta: Meta = {
       description: {
         component: `Bottom navigation bar shown below \`64rem\`: a 62px regular glass pill, fixed 26px from each side and
 24px above \`env(safe-area-inset-bottom)\`, over a full width scroll edge fade to the ambient ground. One glass fill thumb
-slides under the active tab, over \`--duration-base\` on \`--ease-move\`. Below \`64rem\` the bar folds towards the active tab into a 62px circle while the page scrolls down, in one movement over \`--duration-move\` on \`--ease-move\`, and unfolds on scroll up, at the top, on a tap or when a tab receives focus. With no active tab it stays whole. An optional \`[tabIconActive]\` icon replaces the \`[tabIcon]\` one while its tab is active (a filled symbol for the current destination). \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
+slides under the active tab, over \`--duration-base\` on \`--ease-move\`. Below \`64rem\` the bar folds towards the active tab into a 62px circle while the page scrolls down: the row of tabs slides behind the closing glass, and the shadow closes with it, in one movement over \`--duration-move\` on \`--ease-move\`, and unfolds on scroll up, at the top, on a tap or when a tab receives focus. With no active tab it stays whole. An optional \`[tabIconActive]\` icon replaces the \`[tabIcon]\` one while its tab is active (a filled symbol for the current destination). \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
 
 The bar positions itself and the app pads the page content by the height it occupies so nothing hides
 behind it. While it is on the page the bar publishes that height (86px plus the safe area) as
@@ -170,16 +170,12 @@ export const MinimizesOnScroll: Story = {
     const full = canvasElement.querySelector<HTMLElement>('[data-tab-bar-full]')!;
     const glass = canvasElement.querySelector<HTMLElement>('[data-tab-bar-glass]')!;
     const round = canvasElement.querySelector<HTMLElement>('[data-tab-bar-round]')!;
-    const roundShadow = canvasElement.querySelector<HTMLElement>('[data-tab-bar-round-shadow]')!;
-    const opacity = (element: HTMLElement): number => Number(getComputedStyle(element).opacity);
 
     await expect(root).not.toHaveAttribute('data-tab-bar-minimized');
     await expect(glass.getBoundingClientRect().left).toBe(26);
-    await expect(opacity(roundShadow)).toBe(0);
 
     await scrollTo(400);
     await waitFor(() => expect(root).toHaveAttribute('data-tab-bar-minimized'));
-    await waitFor(() => expect(opacity(roundShadow)).toBe(1));
     await expect(getComputedStyle(full).pointerEvents).toBe('none');
     await expect(round.getBoundingClientRect().width).toBe(62);
     await expect(round.getBoundingClientRect().left).toBe(26);
@@ -191,7 +187,6 @@ export const MinimizesOnScroll: Story = {
     await scrollTo(300);
     await waitFor(() => expect(root).not.toHaveAttribute('data-tab-bar-minimized'));
     await waitFor(() => expect(full.getBoundingClientRect().left).toBe(26));
-    await waitFor(() => expect(opacity(roundShadow)).toBe(0));
 
     await scrollTo(600);
     await waitFor(() => expect(root).toHaveAttribute('data-tab-bar-minimized'));
@@ -267,14 +262,16 @@ const foldsTowards = async (canvasElement: HTMLElement, active: number): Promise
   const tab = links[active]!;
   const icon = tab.querySelector<HTMLElement>('[data-tab-icon-active]')!;
   const cap = nav.querySelector<HTMLElement>('[data-tab-bar-thumb] > span')!;
-  const idle = links[active === 0 ? 3 : 0]!;
+  const neighbor = links[active === 0 ? 1 : active - 1]!;
   const properties = new Set<string>();
   const record = (event: Event): void => {
     properties.add((event as TransitionEvent).propertyName);
   };
 
   await waitFor(() => expect(nav).not.toHaveAttribute('data-ui-settling'));
-  const start = idle.getBoundingClientRect().left;
+  const shade = nav.querySelector<HTMLElement>('[data-tab-bar-shadow] .will-change-\\[translate\\]')!;
+  const gap = (): number => neighbor.getBoundingClientRect().left - tab.getBoundingClientRect().left;
+  const start = gap();
   nav.addEventListener('transitionrun', record);
 
   await scrollTo(400);
@@ -289,7 +286,10 @@ const foldsTowards = async (canvasElement: HTMLElement, active: number): Promise
       animation.currentTime = time;
     });
     widths.push(overlap(glass.parentElement!, glass).width);
-    await expect(Math.abs(idle.getBoundingClientRect().left - start)).toBeLessThanOrEqual(1);
+    await expect(Math.abs(gap() - start)).toBeLessThanOrEqual(1);
+    await expect(
+      Math.abs(shade.getBoundingClientRect().right - glass.getBoundingClientRect().right),
+    ).toBeLessThanOrEqual(1);
   }
   await expect(widths[0]).toBeGreaterThan(widths[4]!);
   await expect(widths[4]).toBeGreaterThan(widths[7]!);

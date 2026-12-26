@@ -26,15 +26,18 @@ const MINIMIZE_AFTER = 48;
 
 const PHONE_QUERY = '(width < 64rem)';
 
-const MOVE_CLASSES = 'transition-[translate] duration-(--duration-move) ease-move motion-reduce:transition-none';
+const MOVE_CLASSES =
+  'transition-[translate] will-change-[translate] duration-(--duration-move) ease-move motion-reduce:transition-none';
 
-const LATE_CLASSES = 'opacity-100 delay-240 motion-reduce:delay-0';
+const STILL_SHADOW_WINDOW_CLASSES =
+  'absolute -inset-y-10 -left-10 w-[81px] overflow-clip mask-[linear-gradient(to_left,transparent,black_20px)]';
 
-const SHADOW_CLASSES =
-  'absolute inset-0 rounded-pill shadow-[var(--glass-shadow-float)] transition-opacity duration-(--duration-base) ease-out';
+const STILL_SHADOW_CLASSES = 'absolute inset-y-10 left-10 w-[124px] rounded-pill shadow-[var(--glass-shadow-float)]';
 
-const ROUND_SHADOW_CLASSES =
-  'absolute top-0 left-0 size-[62px] rounded-pill shadow-[var(--glass-shadow-float)] transition-opacity duration-(--duration-base) ease-out';
+const MOVING_SHADOW_WINDOW_CLASSES =
+  'absolute -inset-y-10 -right-10 left-[21px] overflow-clip mask-[linear-gradient(to_right,transparent,black_20px)]';
+
+const MOVING_SHADOW_CLASSES = `absolute inset-y-10 right-10 -left-[21px] rounded-pill shadow-[var(--glass-shadow-float)] ${MOVE_CLASSES}`;
 
 const WINDOW_CLASSES =
   "absolute inset-0 overflow-clip rounded-pill before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-[31px] before:rounded-l-pill before:border before:border-r-0 before:border-(--glass-border) [@media(prefers-reduced-transparency:reduce)]:before:border-(--border) [@media(prefers-contrast:more)]:before:border-(--border) [@supports_not_((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:before:border-(--border) before:content-['']";
@@ -47,20 +50,12 @@ const ROW_CLASSES = `absolute inset-0 p-1 grid grid-flow-col auto-cols-fr items-
 
 const ROW_EXPANDED_CLASSES = 'pointer-events-auto';
 
-const ROW_FOLDED_CLASSES = 'pointer-events-none [translate:calc(100%-62px)_0]';
+const ROW_FOLDED_CLASSES = 'pointer-events-none';
 
 const ROUND_CLASSES = 'absolute top-0 left-0 size-[62px] cursor-pointer touch-manipulation rounded-pill bg-transparent';
 
 const TAB_CLASSES =
-  'relative flex h-[52px] flex-col items-center justify-center gap-[3px] self-center touch-manipulation select-none active:scale-(--press-scale) motion-reduce:transition-none focus-visible:rounded-pill focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring)';
-
-const STAYING_TAB_CLASSES =
-  'transition-[scale,translate] [transition-duration:var(--duration-press),var(--duration-move)] [transition-timing-function:var(--ease-out),var(--ease-move)]';
-
-const LEAVING_TAB_CLASSES =
-  'transition-[scale,translate,opacity] [transition-duration:var(--duration-press),var(--duration-move),var(--duration-base)] [transition-timing-function:var(--ease-out),var(--ease-move),var(--ease-out)]';
-
-const RETURNED_TAB_CLASSES = 'opacity-100 [transition-delay:0ms,0ms,240ms]';
+  'relative flex h-[52px] flex-col items-center justify-center gap-[3px] self-center touch-manipulation select-none transition-[scale,opacity] [transition-duration:var(--duration-press),var(--duration-move)] [transition-timing-function:var(--ease-out),var(--ease-move)] active:scale-(--press-scale) motion-reduce:transition-none focus-visible:rounded-pill focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring)';
 
 const FADE_CLASSES =
   'pointer-events-none fixed inset-x-0 bottom-0 h-[150px] bg-[linear-gradient(to_top,var(--ambient-base),transparent)] [@media(prefers-reduced-transparency:reduce)]:bg-[linear-gradient(to_top,var(--background),transparent)] [@media(prefers-contrast:more)]:bg-[linear-gradient(to_top,var(--background),transparent)] forced-colors:hidden';
@@ -78,6 +73,8 @@ const THUMB_FOLDED_CLASSES = 'duration-(--duration-move)';
 
 const CAP_CLASSES = `absolute inset-0 overflow-clip rounded-pill ${MOVE_CLASSES}`;
 
+const CAP_FOLDED_CLASSES = '[translate:calc(27px-50%)_0]';
+
 const FILL_CLASSES = `absolute inset-0 glass-fill rounded-pill ${MOVE_CLASSES}`;
 
 const FILL_EXPANDED_CLASSES = 'forced-colors:outline-1 forced-colors:-outline-offset-1';
@@ -92,7 +89,11 @@ const ACTIVE_ICON_CLASSES = `size-6 empty:hidden ${MOVE_CLASSES}`;
 
 const FOLDED_ICON_CLASSES = '[translate:0_7.5px]';
 
-const LABEL_CLASSES = 'text-caption leading-none transition-opacity duration-(--duration-fast) ease-out';
+const LABEL_CLASSES = 'text-caption leading-none transition-opacity motion-reduce:transition-none';
+
+const LABEL_SHOWN_CLASSES = 'opacity-100 duration-(--duration-move) ease-move';
+
+const LABEL_GONE_CLASSES = 'opacity-0 duration-(--duration-base) ease-out';
 
 /**
  * One destination of `ui-tab-bar`. Project the icon in `[tabIcon]`, and optionally a filled one in
@@ -110,7 +111,6 @@ const LABEL_CLASSES = 'text-caption leading-none transition-opacity duration-(--
   `,
   host: {
     '[class]': 'classes()',
-    '[style.translate]': 'place()',
     '[attr.aria-current]': "active() ? 'page' : null",
   },
 })
@@ -126,16 +126,10 @@ export class UiTab {
 
   private readonly centered = computed(() => this.folded() && this.active());
 
-  protected readonly place = computed(() => (this.centered() ? this.bar!.placeOf(this) : null));
-
   protected readonly classes = computed(() => {
-    if (this.active()) {
-      return `${TAB_CLASSES} ${STAYING_TAB_CLASSES} ${ACTIVE_TAB_CLASSES}`;
-    }
+    const state = this.active() ? ACTIVE_TAB_CLASSES : INACTIVE_TAB_CLASSES;
 
-    const opacity = this.folded() ? 'opacity-0' : RETURNED_TAB_CLASSES;
-
-    return `${TAB_CLASSES} ${LEAVING_TAB_CLASSES} ${INACTIVE_TAB_CLASSES} ${opacity}`;
+    return `${TAB_CLASSES} ${state} ${this.folded() && !this.active() ? 'opacity-0' : 'opacity-100'}`;
   });
 
   protected readonly iconClasses = computed(() => {
@@ -152,11 +146,13 @@ export class UiTab {
     return this.centered() ? `${ACTIVE_ICON_CLASSES} ${FOLDED_ICON_CLASSES}` : ACTIVE_ICON_CLASSES;
   });
 
-  protected readonly labelClasses = computed(() => `${LABEL_CLASSES} ${this.centered() ? 'opacity-0' : LATE_CLASSES}`);
+  protected readonly labelClasses = computed(
+    () => `${LABEL_CLASSES} ${this.centered() ? LABEL_GONE_CLASSES : LABEL_SHOWN_CLASSES}`,
+  );
 }
 
 /**
- * Bottom navigation bar for phones, a 62px glass pill floating 24px above the safe area on 26px side insets, over a full width scroll edge fade that goes to the ambient ground. Below `64rem` it minimizes while the page scrolls down past 48px: the pill folds towards the active tab into a 62px circle at the left inset showing that destination's icon (with no active tab it never folds), and it expands on scroll up, at the top, on a tap of the circle or when a tab receives focus. Every tab stays in the tab order while minimized, and the root element carries `data-tab-bar-minimized` meanwhile. While it is on the page it publishes its height as
+ * Bottom navigation bar for phones, a 62px glass pill floating 24px above the safe area on 26px side insets, over a full width scroll edge fade that goes to the ambient ground. Below `64rem` it minimizes while the page scrolls down past 48px: the pill folds towards the active tab into a 62px circle at the left inset showing that destination's icon, the row of tabs sliding behind the closing glass (with no active tab it never folds), and it expands on scroll up, at the top, on a tap of the circle or when a tab receives focus. Every tab stays in the tab order while minimized, and the root element carries `data-tab-bar-minimized` meanwhile. While it is on the page it publishes its height as
  * `--tab-bar-height` on the root element, which `ui-action-bar` and `ui-toaster` sit above: use it
  * for anything else that must clear the bar. Name the `nav` with an `aria-label`. `theme.css` turns the height into the root's `scroll-padding-bottom` below `64rem`.
  *
@@ -169,11 +165,13 @@ export class UiTab {
   selector: 'nav[ui-tab-bar]',
   template: `
     <span aria-hidden="true" data-tab-bar-fade [class]="fadeClasses"></span>
-    <span aria-hidden="true" data-tab-bar-shadow [class]="shadowClasses()"></span>
-    <span aria-hidden="true" data-tab-bar-round-shadow [class]="roundShadowClasses()"></span>
+    <span aria-hidden="true" data-tab-bar-shadow>
+      <span [class]="stillShadowWindowClasses"><span [class]="stillShadowClasses"></span></span>
+      <span [class]="movingShadowWindowClasses"><span [class]="movingShadowClasses()"></span></span>
+    </span>
     <div [class]="windowClasses">
       <div data-tab-bar-glass [class]="glassClasses()">
-        <div data-tab-bar-full [class]="rowClasses()" (focusin)="expand()">
+        <div data-tab-bar-full [class]="rowClasses()" [style.translate]="rowPlace()" (focusin)="expand()">
           @if (thumbIndex() >= 0) {
             <span
               aria-hidden="true"
@@ -182,7 +180,7 @@ export class UiTab {
               [style.transform]="'translateX(' + thumbIndex() * 100 + '%)'"
               [style.width]="'calc((100% - 8px) / ' + tabs().length + ')'"
             >
-              <span [class]="capClasses" [style.translate]="capPlace()">
+              <span [class]="capClasses()">
                 <span [class]="fillClasses()"></span>
               </span>
             </span>
@@ -212,22 +210,24 @@ export class UiTabBar {
 
   protected readonly windowClasses = WINDOW_CLASSES;
 
-  protected readonly capClasses = CAP_CLASSES;
+  protected readonly stillShadowWindowClasses = STILL_SHADOW_WINDOW_CLASSES;
+
+  protected readonly stillShadowClasses = STILL_SHADOW_CLASSES;
+
+  protected readonly movingShadowWindowClasses = MOVING_SHADOW_WINDOW_CLASSES;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private readonly minimized = signal(false);
 
-  readonly tabs = contentChildren(UiTab, { descendants: true });
+  protected readonly tabs = contentChildren(UiTab, { descendants: true });
 
   protected readonly thumbIndex = computed(() => this.tabs().findIndex((tab) => tab.active()));
 
   readonly folded = computed(() => this.minimized() && this.thumbIndex() >= 0);
 
-  protected readonly shadowClasses = computed(() => `${SHADOW_CLASSES} ${this.folded() ? 'opacity-0' : LATE_CLASSES}`);
-
-  protected readonly roundShadowClasses = computed(
-    () => `${ROUND_SHADOW_CLASSES} ${this.folded() ? LATE_CLASSES : 'opacity-0'}`,
+  protected readonly movingShadowClasses = computed(() =>
+    this.folded() ? `${MOVING_SHADOW_CLASSES} ${GLASS_FOLDED_CLASSES}` : MOVING_SHADOW_CLASSES,
   );
 
   protected readonly glassClasses = computed(() =>
@@ -242,8 +242,18 @@ export class UiTabBar {
     () => `${THUMB_CLASSES} ${this.folded() ? THUMB_FOLDED_CLASSES : THUMB_EXPANDED_CLASSES}`,
   );
 
-  protected readonly capPlace = computed(() =>
-    this.folded() ? `calc(54px - ${(this.thumbIndex() + 1) * 100}%) 0` : null,
+  protected readonly rowPlace = computed(() => {
+    if (!this.folded()) {
+      return null;
+    }
+
+    const center = (this.thumbIndex() + 0.5) / this.tabs().length;
+
+    return `calc(${100 - center * 100}% - ${35 - center * 8}px) 0`;
+  });
+
+  protected readonly capClasses = computed(() =>
+    this.folded() ? `${CAP_CLASSES} ${CAP_FOLDED_CLASSES}` : CAP_CLASSES,
   );
 
   protected readonly fillClasses = computed(
@@ -290,10 +300,6 @@ export class UiTabBar {
       root.style.removeProperty(HEIGHT_PROPERTY);
       root.removeAttribute(MINIMIZED_ATTRIBUTE);
     });
-  }
-
-  placeOf(tab: UiTab): string {
-    return `calc(27px - ${(this.tabs().indexOf(tab) + 0.5) * 100}%) 0`;
   }
 
   protected expand(): void {

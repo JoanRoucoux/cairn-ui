@@ -8,7 +8,7 @@ export type ScrollDirection = 'up' | 'down' | null;
 
 /** Reactive state of the page scroll position, as returned by `injectScrollState`. */
 export type ScrollState = {
-  /** Current `window.scrollY`, read at most once per animation frame. */
+  /** Current `window.scrollY`, read at most once per animation frame and kept within the page while it bounces past an end. */
   readonly y: Signal<number>;
   /** True once the page has scrolled by more than 8px. */
   readonly scrolled: Signal<boolean>;
@@ -41,7 +41,14 @@ export function injectScrollState(): ScrollState {
     return state;
   }
 
-  let anchor = window.scrollY;
+  const root = document.documentElement;
+  const position = (): number => {
+    const end = root.scrollHeight - window.innerHeight;
+
+    return Math.max(0, end > 0 ? Math.min(window.scrollY, end) : window.scrollY);
+  };
+
+  let anchor = position();
   let frame = false;
   let destroyed = false;
   y.set(anchor);
@@ -52,7 +59,7 @@ export function injectScrollState(): ScrollState {
       return;
     }
 
-    const next = window.scrollY;
+    const next = position();
     y.set(next);
 
     if (next > anchor) {

@@ -48,8 +48,13 @@ describe('UiTabBar fold', () => {
   const glass = (container: Element): HTMLElement => container.querySelector('[data-tab-bar-glass]')!;
   const round = (container: Element): HTMLElement => container.querySelector('[data-tab-bar-round]')!;
 
-  const MOVE = ['duration-(--duration-move)', 'ease-move', 'motion-reduce:transition-none'];
-  const LATE = ['delay-240', 'motion-reduce:delay-0'];
+  const MOVE = [
+    'transition-[translate]',
+    'will-change-[translate]',
+    'duration-(--duration-move)',
+    'ease-move',
+    'motion-reduce:transition-none',
+  ];
   const four = `<nav ui-tab-bar>${[0, 1, 2, 3].map((i) => `<a ui-tab href="#" [active]="current === ${i}"><svg tabIcon></svg>Tab ${i}</a>`).join('')}</nav>`;
 
   const renderFour = (current: number): Promise<RenderResult<unknown>> =>
@@ -67,17 +72,15 @@ describe('UiTabBar fold', () => {
       'rounded-pill',
       'border-0!',
       'shadow-[inset_0_1px_0_var(--glass-light)]!',
-      'transition-[translate]',
       ...MOVE,
     );
     expect(glass(container)).toContainElement(full(container));
     const clip = glass(container).parentElement!;
     expect(clip).toHaveClass('absolute', 'inset-0', 'overflow-clip', 'rounded-pill');
     expect(clip.className).not.toMatch(/transition|opacity|translate/);
-    expect(full(container)).toHaveClass('absolute', 'inset-0', 'p-1', 'transition-[translate]', ...MOVE);
+    expect(full(container)).toHaveClass('absolute', 'inset-0', 'p-1', ...MOVE);
     expect(clip.nextElementSibling).toBe(round(container));
-    expect(clip.previousElementSibling).toBe(container.querySelector('[data-tab-bar-round-shadow]'));
-    expect(clip.previousElementSibling?.previousElementSibling).toBe(container.querySelector('[data-tab-bar-shadow]'));
+    expect(clip.previousElementSibling).toBe(container.querySelector('[data-tab-bar-shadow]'));
   });
 
   it('draws the two halves of the edge on the window and on the glass, solid under the fallbacks', async () => {
@@ -105,63 +108,64 @@ describe('UiTabBar fold', () => {
     );
   });
 
-  it('gives the shadows of the bar and of the circle their own fades, under the glass, each one late when it arrives', async () => {
+  it('lets the shadow close with the glass, under it, with no fade', async () => {
     const { container, fixture } = await render(template, { imports: [UiTabBar, UiTab] });
     const shadow = container.querySelector('[data-tab-bar-shadow]')!;
-    const roundShadow = container.querySelector('[data-tab-bar-round-shadow]')!;
+    const [still, moving] = [...shadow.querySelectorAll('.rounded-pill')] as [Element, Element];
 
-    for (const layer of [shadow, roundShadow]) {
-      expect(layer).toHaveAttribute('aria-hidden', 'true');
-      expect(layer).toHaveClass('rounded-pill', 'transition-opacity', 'shadow-[var(--glass-shadow-float)]');
+    expect(shadow).toHaveAttribute('aria-hidden', 'true');
+    for (const half of [still, moving]) {
+      expect(half).toHaveClass('shadow-[var(--glass-shadow-float)]');
+      expect(half.parentElement).toHaveClass('absolute', 'overflow-clip');
     }
-    expect(roundShadow).toHaveClass('size-[62px]', 'opacity-0');
-    expect(roundShadow).not.toHaveClass('delay-240');
-    expect(shadow).toHaveClass('opacity-100', ...LATE);
+    expect(still.className).not.toMatch(/transition/);
+    expect(moving).toHaveClass(...MOVE);
+    expect(moving).not.toHaveClass('[translate:calc(62px-100%)_0]');
+
+    await scrollTo(200, fixture);
+
+    expect(moving).toHaveClass('[translate:calc(62px-100%)_0]');
+    expect(shadow.outerHTML).not.toMatch(/opacity/);
     expect(round(container).className).not.toMatch(/shadow|opacity|transition/);
     expect(round(container)).toBeEmptyDOMElement();
+  });
+
+  it('delays nothing, in either direction', async () => {
+    const { container, fixture } = await renderFour(3);
+
+    expect(container.innerHTML).not.toMatch(/delay/);
 
     await scrollTo(200, fixture);
 
-    expect(roundShadow).toHaveClass('opacity-100', ...LATE);
-    expect(shadow).toHaveClass('opacity-0');
-    expect(shadow).not.toHaveClass('delay-240');
+    expect(container.innerHTML).not.toMatch(/delay/);
   });
 
-  it('brings the labels and the other tabs back only once the active tab has gone past them', async () => {
-    const { fixture } = await renderFour(3);
-    const idle = screen.getByRole('link', { name: 'Tab 0' });
-    const label = screen.getByRole('link', { name: 'Tab 3' }).querySelector('[data-tab-label]')!;
-
-    expect(idle).toHaveClass('opacity-100', '[transition-delay:0ms,0ms,240ms]');
-    expect(label).toHaveClass('opacity-100', ...LATE);
-
-    await scrollTo(200, fixture);
-
-    expect(idle).toHaveClass('opacity-0');
-    expect(idle).not.toHaveClass('[transition-delay:0ms,0ms,240ms]');
-    expect(label).toHaveClass('opacity-0');
-    expect(label).not.toHaveClass('delay-240');
-  });
-
-  it.each([0, 1, 2, 3])('brings the active tab %i of four and its thumb into the circle', async (index) => {
+  it.each([
+    [0, 'calc(87.5% - 34px)'],
+    [1, 'calc(62.5% - 32px)'],
+    [2, 'calc(37.5% - 30px)'],
+    [3, 'calc(12.5% - 28px)'],
+  ])('slides the whole row until tab %i of four is in the circle', async (index, place) => {
     const { container, fixture } = await renderFour(index);
     const tab = screen.getByRole('link', { name: `Tab ${index}` });
     const cap = container.querySelector('[data-tab-bar-thumb]')!.firstElementChild as HTMLElement;
     const fill = cap.firstElementChild as HTMLElement;
 
-    expect(tab.style.translate).toBe('');
-    expect(cap.style.translate).toBe('');
+    expect(full(container).style.translate).toBe('');
 
     await scrollTo(200, fixture);
 
-    expect(tab.style.translate).toBe(`calc(-${(index + 0.5) * 100}% + 27px)`);
-    expect(cap.style.translate).toBe(`calc(-${(index + 1) * 100}% + 54px)`);
+    expect(full(container).style.translate).toBe(place);
+    expect(cap).toHaveClass('[translate:calc(27px-50%)_0]');
     expect(fill).toHaveClass('[translate:calc(100%-54px)_0]');
+    expect(tab).toHaveClass('opacity-100');
     expect(tab.querySelector('[data-tab-icon]')).toHaveClass('[translate:0_7.5px]');
     expect(tab.querySelector('[data-tab-label]')).toHaveClass('opacity-0');
-    for (const other of screen.getAllByRole('link').filter((link) => link !== tab)) {
-      expect(other).toHaveClass('opacity-0');
-      expect(other.style.translate).toBe('');
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.style.translate).toBe('');
+      if (link !== tab) {
+        expect(link).toHaveClass('opacity-0');
+      }
     }
   });
 
@@ -174,20 +178,27 @@ describe('UiTabBar fold', () => {
     await scrollTo(200, fixture);
 
     for (const part of [cap, cap.firstElementChild!, active.querySelector('[data-tab-icon]')!]) {
-      expect(part).toHaveClass('transition-[translate]', ...MOVE);
+      expect(part).toHaveClass(...MOVE);
     }
-    expect(active).toHaveClass(
-      'transition-[scale,translate]',
-      '[transition-duration:var(--duration-press),var(--duration-move)]',
-      '[transition-timing-function:var(--ease-out),var(--ease-move)]',
-      'motion-reduce:transition-none',
-    );
-    expect(idle).toHaveClass(
-      'transition-[scale,translate,opacity]',
-      '[transition-duration:var(--duration-press),var(--duration-move),var(--duration-base)]',
-      '[transition-timing-function:var(--ease-out),var(--ease-move),var(--ease-out)]',
-    );
-    expect(active.querySelector('[data-tab-label]')).toHaveClass('transition-opacity', 'duration-(--duration-fast)');
+    for (const tab of [active, idle]) {
+      expect(tab).toHaveClass(
+        'transition-[scale,opacity]',
+        '[transition-duration:var(--duration-press),var(--duration-move)]',
+        '[transition-timing-function:var(--ease-out),var(--ease-move)]',
+        'motion-reduce:transition-none',
+      );
+    }
+  });
+
+  it('takes the label away before the icon reaches it, and brings it back with the icon', async () => {
+    const { fixture } = await renderFour(1);
+    const label = screen.getByRole('link', { name: 'Tab 1' }).querySelector('[data-tab-label]')!;
+
+    expect(label).toHaveClass('transition-opacity', 'opacity-100', 'duration-(--duration-move)', 'ease-move');
+
+    await scrollTo(200, fixture);
+
+    expect(label).toHaveClass('transition-opacity', 'opacity-0', 'duration-(--duration-base)', 'ease-out');
   });
 
   it('keeps the thumb in the circle when the active tab changes while folded', async () => {
@@ -208,7 +219,6 @@ describe('UiTabBar fold', () => {
     await render('<a ui-tab active href="#">Home</a>', { imports: [UiTab] });
 
     const tab = screen.getByRole('link', { name: 'Home' });
-    expect(tab.style.translate).toBe('');
     expect(tab).not.toHaveClass('opacity-0');
   });
 });

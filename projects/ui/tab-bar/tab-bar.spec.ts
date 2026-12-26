@@ -168,9 +168,9 @@ describe('UiTabBar', () => {
     await render(template, { imports: [UiTabBar, UiTab] });
 
     expect(screen.getByRole('link', { name: 'Holdings' })).toHaveClass(
-      'transition-[scale,translate,opacity]',
-      '[transition-duration:var(--duration-press),var(--duration-move),var(--duration-base)]',
-      '[transition-timing-function:var(--ease-out),var(--ease-move),var(--ease-out)]',
+      'transition-[scale,opacity]',
+      '[transition-duration:var(--duration-press),var(--duration-move)]',
+      '[transition-timing-function:var(--ease-out),var(--ease-move)]',
       'active:scale-(--press-scale)',
     );
     expect(screen.getByRole('link', { name: 'Holdings' })).not.toHaveClass('transition-transform');
