@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.17.2
+
+### Added
+
+- `--duration-sheet` (480ms, 150ms under reduced motion) for a dialog's bottom sheet, which keeps its pace.
+
+### Changed
+
+- `--duration-move` goes from 480ms to 320ms, so `ui-tab-bar` folds and unfolds faster.
+
+### Fixed
+
+- The edge of the folded `ui-tab-bar` is even all around: its two halves overlapped over a few pixels at the top and at the bottom of the circle, which drew them brighter there. They are now in `data-tab-bar-edge`.
+
 ## 0.17.1
 
 ### Fixed

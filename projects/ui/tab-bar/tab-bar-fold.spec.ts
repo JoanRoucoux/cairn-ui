@@ -71,7 +71,7 @@ describe('UiTabBar fold', () => {
       'overflow-clip',
       'rounded-pill',
       'border-0!',
-      'shadow-[inset_0_1px_0_var(--glass-light)]!',
+      'shadow-none!',
       ...MOVE,
     );
     expect(glass(container)).toContainElement(full(container));
@@ -79,33 +79,41 @@ describe('UiTabBar fold', () => {
     expect(clip).toHaveClass('absolute', 'inset-0', 'overflow-clip', 'rounded-pill');
     expect(clip.className).not.toMatch(/transition|opacity|translate/);
     expect(full(container)).toHaveClass('absolute', 'inset-0', 'p-1', ...MOVE);
-    expect(clip.nextElementSibling).toBe(round(container));
+    expect(clip.nextElementSibling).toBe(container.querySelector('[data-tab-bar-edge]'));
+    expect(clip.nextElementSibling!.nextElementSibling).toBe(round(container));
     expect(clip.previousElementSibling).toBe(container.querySelector('[data-tab-bar-shadow]'));
   });
 
-  it('draws the two halves of the edge on the window and on the glass, solid under the fallbacks', async () => {
-    const { container } = await render(template, { imports: [UiTabBar, UiTab] });
+  it('draws the edge in two halves that meet in the middle of the circle and never overlap', async () => {
+    const { container, fixture } = await render(template, { imports: [UiTabBar, UiTab] });
+    const edge = container.querySelector('[data-tab-bar-edge]')!;
+    const [still, moving] = [...edge.querySelectorAll('.rounded-pill')] as [Element, Element];
 
-    expect(glass(container).parentElement).toHaveClass(
-      'before:left-0',
-      'before:w-[31px]',
-      'before:rounded-l-pill',
-      'before:border',
-      'before:border-r-0',
-      'before:border-(--glass-border)',
-      '[@media(prefers-reduced-transparency:reduce)]:before:border-(--border)',
-      '[@media(prefers-contrast:more)]:before:border-(--border)',
-    );
-    expect(glass(container)).toHaveClass(
-      'after:left-[31px]',
-      'after:right-0',
-      'after:rounded-r-pill',
-      'after:border',
-      'after:border-l-0',
-      'after:border-(--glass-border)',
-      '[@media(prefers-reduced-transparency:reduce)]:after:border-(--border)',
-      '[@media(prefers-contrast:more)]:after:border-(--border)',
-    );
+    expect(edge).toHaveAttribute('aria-hidden', 'true');
+    for (const half of [still, moving]) {
+      expect(half).toHaveClass(
+        'border',
+        'border-(--glass-border)',
+        'before:-inset-px',
+        'before:rounded-pill',
+        'before:shadow-[inset_0_1px_0_var(--glass-light)]',
+        '[@media(prefers-reduced-transparency:reduce)]:border-(--border)',
+        '[@media(prefers-contrast:more)]:border-(--border)',
+      );
+      expect(half.parentElement!.className).not.toMatch(/transition|translate/);
+    }
+    expect(still.parentElement).toHaveClass('absolute', 'left-0', 'w-[31px]', 'overflow-clip');
+    expect(moving.parentElement).toHaveClass('absolute', 'left-[31px]', 'right-0', 'overflow-clip');
+    expect(still.className).not.toMatch(/transition/);
+    expect(moving).toHaveClass(...MOVE);
+    expect(moving).not.toHaveClass('[translate:calc(62px-100%)_0]');
+
+    await scrollTo(200, fixture);
+
+    expect(moving).toHaveClass('[translate:calc(62px-100%)_0]');
+    expect(still.className).not.toMatch(/translate/);
+    expect(glass(container).className).not.toMatch(/before:|after:/);
+    expect(glass(container).parentElement!.className).not.toMatch(/before:|after:/);
   });
 
   it('lets the shadow close with the glass, under it, with no fade', async () => {
@@ -198,7 +206,7 @@ describe('UiTabBar fold', () => {
 
     await scrollTo(200, fixture);
 
-    expect(label).toHaveClass('transition-opacity', 'opacity-0', 'duration-(--duration-base)', 'ease-out');
+    expect(label).toHaveClass('transition-opacity', 'opacity-0', 'duration-(--duration-fast)', 'ease-out');
   });
 
   it('keeps the thumb in the circle when the active tab changes while folded', async () => {

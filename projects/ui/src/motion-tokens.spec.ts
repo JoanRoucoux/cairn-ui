@@ -17,7 +17,9 @@ describe('move motion tokens', () => {
   });
 
   it('declares the move duration, shortened under reduced motion', () => {
-    expect(full).toContain('--duration-move: 480ms;');
+    expect(full).toContain('--duration-move: 320ms;');
+    expect(full).toContain('--duration-sheet: 480ms;');
     expect(reduced).toContain('--duration-move: 150ms;');
+    expect(reduced).toContain('--duration-sheet: 150ms;');
   });
 });

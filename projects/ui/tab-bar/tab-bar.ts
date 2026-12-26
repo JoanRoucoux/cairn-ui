@@ -39,10 +39,20 @@ const MOVING_SHADOW_WINDOW_CLASSES =
 
 const MOVING_SHADOW_CLASSES = `absolute inset-y-10 right-10 -left-[21px] rounded-pill shadow-[var(--glass-shadow-float)] ${MOVE_CLASSES}`;
 
-const WINDOW_CLASSES =
-  "absolute inset-0 overflow-clip rounded-pill before:absolute before:inset-y-0 before:left-0 before:z-10 before:w-[31px] before:rounded-l-pill before:border before:border-r-0 before:border-(--glass-border) [@media(prefers-reduced-transparency:reduce)]:before:border-(--border) [@media(prefers-contrast:more)]:before:border-(--border) [@supports_not_((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:before:border-(--border) before:content-['']";
+const WINDOW_CLASSES = 'absolute inset-0 overflow-clip rounded-pill';
 
-const GLASS_CLASSES = `glass-regular absolute inset-0 overflow-clip rounded-pill border-0! shadow-[inset_0_1px_0_var(--glass-light)]! after:absolute after:inset-y-0 after:right-0 after:left-[31px] after:rounded-r-pill after:border after:border-l-0 after:border-(--glass-border) [@media(prefers-reduced-transparency:reduce)]:after:border-(--border) [@media(prefers-contrast:more)]:after:border-(--border) [@supports_not_((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:after:border-(--border) after:content-[''] ${MOVE_CLASSES}`;
+const GLASS_CLASSES = `glass-regular absolute inset-0 overflow-clip rounded-pill border-0! shadow-none! ${MOVE_CLASSES}`;
+
+const EDGE_CLASSES =
+  "absolute inset-y-0 rounded-pill border border-(--glass-border) before:absolute before:-inset-px before:rounded-pill before:shadow-[inset_0_1px_0_var(--glass-light)] before:content-[''] [@media(prefers-reduced-transparency:reduce)]:border-(--border) [@media(prefers-contrast:more)]:border-(--border) [@supports_not_((backdrop-filter:blur(1px))_or_(-webkit-backdrop-filter:blur(1px)))]:border-(--border)";
+
+const STILL_EDGE_WINDOW_CLASSES = 'absolute inset-y-0 left-0 w-[31px] overflow-clip';
+
+const STILL_EDGE_CLASSES = `${EDGE_CLASSES} left-0 w-[124px]`;
+
+const MOVING_EDGE_WINDOW_CLASSES = 'absolute inset-y-0 right-0 left-[31px] overflow-clip';
+
+const MOVING_EDGE_CLASSES = `${EDGE_CLASSES} right-0 -left-[31px] ${MOVE_CLASSES}`;
 
 const GLASS_FOLDED_CLASSES = '[translate:calc(62px-100%)_0]';
 
@@ -93,7 +103,7 @@ const LABEL_CLASSES = 'text-caption leading-none transition-opacity motion-reduc
 
 const LABEL_SHOWN_CLASSES = 'opacity-100 duration-(--duration-move) ease-move';
 
-const LABEL_GONE_CLASSES = 'opacity-0 duration-(--duration-base) ease-out';
+const LABEL_GONE_CLASSES = 'opacity-0 duration-(--duration-fast) ease-out';
 
 /**
  * One destination of `ui-tab-bar`. Project the icon in `[tabIcon]`, and optionally a filled one in
@@ -189,6 +199,10 @@ export class UiTab {
         </div>
       </div>
     </div>
+    <span aria-hidden="true" data-tab-bar-edge>
+      <span [class]="stillEdgeWindowClasses"><span [class]="stillEdgeClasses"></span></span>
+      <span [class]="movingEdgeWindowClasses"><span [class]="movingEdgeClasses()"></span></span>
+    </span>
     <button
       aria-hidden="true"
       data-tab-bar-round
@@ -216,6 +230,12 @@ export class UiTabBar {
 
   protected readonly movingShadowWindowClasses = MOVING_SHADOW_WINDOW_CLASSES;
 
+  protected readonly stillEdgeWindowClasses = STILL_EDGE_WINDOW_CLASSES;
+
+  protected readonly stillEdgeClasses = STILL_EDGE_CLASSES;
+
+  protected readonly movingEdgeWindowClasses = MOVING_EDGE_WINDOW_CLASSES;
+
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private readonly minimized = signal(false);
@@ -228,6 +248,10 @@ export class UiTabBar {
 
   protected readonly movingShadowClasses = computed(() =>
     this.folded() ? `${MOVING_SHADOW_CLASSES} ${GLASS_FOLDED_CLASSES}` : MOVING_SHADOW_CLASSES,
+  );
+
+  protected readonly movingEdgeClasses = computed(() =>
+    this.folded() ? `${MOVING_EDGE_CLASSES} ${GLASS_FOLDED_CLASSES}` : MOVING_EDGE_CLASSES,
   );
 
   protected readonly glassClasses = computed(() =>

@@ -346,12 +346,12 @@ describe('dialog motion', () => {
     return { phone, reduced, desktop }[query];
   };
 
-  it('raises the sheet in --duration-move and leaves in --duration-exit', () => {
+  it('raises the sheet in --duration-sheet and leaves in --duration-exit', () => {
     const phone = rules('phone');
 
-    expect(phone).toContain('transform var(--duration-move) var(--dialog-ease)');
-    expect(phone).toContain('overlay var(--duration-move) allow-discrete');
-    expect(phone).toContain('display var(--duration-move) allow-discrete');
+    expect(phone).toContain('transform var(--duration-sheet) var(--dialog-ease)');
+    expect(phone).toContain('overlay var(--duration-sheet) allow-discrete');
+    expect(phone).toContain('display var(--duration-sheet) allow-discrete');
     expect(phone).toContain('transition-duration: var(--duration-exit)');
     expect(phone).not.toContain('--duration-base');
   });
@@ -359,7 +359,7 @@ describe('dialog motion', () => {
   it('keeps the reduced motion fade, the desktop dialog and the backdrop on --duration-base', () => {
     for (const block of [rules('reduced'), rules('desktop')]) {
       expect(block).toContain('var(--duration-base)');
-      expect(block).not.toContain('--duration-move');
+      expect(block).not.toContain('--duration-sheet');
     }
   });
 });
