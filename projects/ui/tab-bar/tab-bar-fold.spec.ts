@@ -190,6 +190,20 @@ describe('UiTabBar fold', () => {
     expect(active.querySelector('[data-tab-label]')).toHaveClass('transition-opacity', 'duration-(--duration-fast)');
   });
 
+  it('keeps the thumb in the circle when the active tab changes while folded', async () => {
+    const { container, fixture, rerender } = await renderFour(0);
+    const thumb = (): Element => container.querySelector('[data-tab-bar-thumb]')!;
+
+    expect(thumb()).toHaveClass('duration-(--duration-base)');
+
+    await scrollTo(200, fixture);
+    await rerender({ componentProperties: { current: 3 } });
+    await fixture.whenStable();
+
+    expect(thumb()).toHaveClass('duration-(--duration-move)', 'ease-move');
+    expect(thumb()).not.toHaveClass('duration-(--duration-base)');
+  });
+
   it('lets a tab work alone, outside a bar', async () => {
     await render('<a ui-tab active href="#">Home</a>', { imports: [UiTab] });
 

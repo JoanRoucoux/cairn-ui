@@ -70,8 +70,11 @@ const INACTIVE_TAB_CLASSES = 'font-medium text-(--muted-foreground)';
 const ACTIVE_TAB_CLASSES =
   'font-semibold text-(--foreground) forced-colors:forced-color-adjust-none forced-colors:text-[color:Highlight] forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4';
 
-const THUMB_CLASSES =
-  'absolute top-1 bottom-1 left-1 transition-transform duration-(--duration-base) ease-move motion-reduce:transition-none';
+const THUMB_CLASSES = 'absolute top-1 bottom-1 left-1 transition-transform ease-move motion-reduce:transition-none';
+
+const THUMB_EXPANDED_CLASSES = 'duration-(--duration-base)';
+
+const THUMB_FOLDED_CLASSES = 'duration-(--duration-move)';
 
 const CAP_CLASSES = `absolute inset-0 overflow-clip rounded-pill ${MOVE_CLASSES}`;
 
@@ -175,7 +178,7 @@ export class UiTab {
             <span
               aria-hidden="true"
               data-tab-bar-thumb
-              [class]="thumbClasses"
+              [class]="thumbClasses()"
               [style.transform]="'translateX(' + thumbIndex() * 100 + '%)'"
               [style.width]="'calc((100% - 8px) / ' + tabs().length + ')'"
             >
@@ -209,8 +212,6 @@ export class UiTabBar {
 
   protected readonly windowClasses = WINDOW_CLASSES;
 
-  protected readonly thumbClasses = THUMB_CLASSES;
-
   protected readonly capClasses = CAP_CLASSES;
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -235,6 +236,10 @@ export class UiTabBar {
 
   protected readonly rowClasses = computed(
     () => `${ROW_CLASSES} ${this.folded() ? ROW_FOLDED_CLASSES : ROW_EXPANDED_CLASSES}`,
+  );
+
+  protected readonly thumbClasses = computed(
+    () => `${THUMB_CLASSES} ${this.folded() ? THUMB_FOLDED_CLASSES : THUMB_EXPANDED_CLASSES}`,
   );
 
   protected readonly capPlace = computed(() =>
