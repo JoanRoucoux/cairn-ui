@@ -77,7 +77,8 @@
   --duration-fast: 180ms;
   --duration-base: 260ms;
   --duration-exit: 180ms;
-  --duration-move: 480ms;
+  --duration-move: 320ms;
+  --duration-sheet: 480ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-move: cubic-bezier(0.2, 0.1, 0.25, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
@@ -151,6 +152,7 @@
     --enter-scale: 1;
     --duration-base: 150ms;
     --duration-move: 150ms;
+    --duration-sheet: 150ms;
     --pulse-duration: 0ms;
     --duration-highlight: 600ms;
     --duration-spin: 1600ms;

@@ -98,8 +98,10 @@ export const FloatsAboveThePhoneEdge: Story = {
     await expect(pill.height).toBe(62);
     await expect(getComputedStyle(glass).borderTopWidth).toBe('0px');
     await expect(getComputedStyle(glass).borderLeftWidth).toBe('0px');
-    await expect(getComputedStyle(glass.parentElement!, '::before').borderLeftWidth).toBe('1px');
-    await expect(getComputedStyle(glass, '::after').borderRightWidth).toBe('1px');
+    for (const half of canvasElement.querySelectorAll('[data-tab-bar-edge] .rounded-pill')) {
+      await expect(getComputedStyle(half).borderTopWidth).toBe('1px');
+      await expect(half.getBoundingClientRect().height).toBe(62);
+    }
     await expect(fade.left).toBe(0);
     await expect(fade.width).toBeGreaterThanOrEqual(rect.width + 52);
     await expect(fade.bottom).toBe(window.innerHeight);
@@ -269,6 +271,10 @@ const foldsTowards = async (canvasElement: HTMLElement, active: number): Promise
   };
 
   await waitFor(() => expect(nav).not.toHaveAttribute('data-ui-settling'));
+  const halves = [...nav.querySelectorAll<HTMLElement>('[data-tab-bar-edge] .rounded-pill')] as [
+    HTMLElement,
+    HTMLElement,
+  ];
   const shade = nav.querySelector<HTMLElement>('[data-tab-bar-shadow] .will-change-\\[translate\\]')!;
   const gap = (): number => neighbor.getBoundingClientRect().left - tab.getBoundingClientRect().left;
   const start = gap();
@@ -281,12 +287,15 @@ const foldsTowards = async (canvasElement: HTMLElement, active: number): Promise
   await waitFor(() => expect(properties).toContain('translate'));
 
   const widths: number[] = [];
-  for (const time of [0, 60, 120, 180, 240, 320, 400, 479]) {
+  for (const time of [0, 40, 80, 120, 160, 210, 260, 319]) {
     animations.forEach((animation) => {
       animation.currentTime = time;
     });
     widths.push(overlap(glass.parentElement!, glass).width);
     await expect(Math.abs(gap() - start)).toBeLessThanOrEqual(1);
+    await expect(
+      Math.abs(halves[1].getBoundingClientRect().right - glass.getBoundingClientRect().right),
+    ).toBeLessThanOrEqual(1);
     await expect(
       Math.abs(shade.getBoundingClientRect().right - glass.getBoundingClientRect().right),
     ).toBeLessThanOrEqual(1);
@@ -304,6 +313,9 @@ const foldsTowards = async (canvasElement: HTMLElement, active: number): Promise
   const thumb = overlap(cap, cap.firstElementChild!);
 
   await expect(circle.width).toBe(62);
+  await expect(halves[0].parentElement!.getBoundingClientRect().right).toBe(
+    halves[1].parentElement!.getBoundingClientRect().left,
+  );
   await expect(circle.left).toBe(bar.left);
   await expect(Math.abs(glyph.left + glyph.width / 2 - (bar.left + 31))).toBeLessThanOrEqual(1);
   await expect(Math.abs(glyph.top + glyph.height / 2 - (bar.top + 31))).toBeLessThanOrEqual(1);

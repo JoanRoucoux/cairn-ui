@@ -112,9 +112,9 @@ exit: the \`<dialog>\` leaves the page before the exit has played.
 
 On a desktop the dialog fades and scales up from \`--enter-scale\` in \`--duration-base\` and leaves in
 \`--duration-exit\`, on \`--ease-out\`. As a sheet the panel only slides, from \`translateY(100%)\`, over
-\`--duration-move\` on \`--ease-sheet\`, while the veil fades. The handle and the header of a sheet can be dragged down: the
+\`--duration-sheet\` on \`--ease-sheet\`, while the veil fades. The handle and the header of a sheet can be dragged down: the
 panel follows the finger, closes past 30 % of its height or on a release faster than 0.5 px/ms, and
-otherwise springs back on \`--ease-sheet\` in \`--duration-move\`. The body scrolls and never drags.
+otherwise springs back on \`--ease-sheet\` in \`--duration-sheet\`. The body scrolls and never drags.
 
 \`busy\` keeps the dialog open while its action runs, so the outcome stays on screen: Escape, a click on the
 backdrop and a drag of the sheet do nothing, the cross is disabled and the dialog carries \`aria-busy\`. The
