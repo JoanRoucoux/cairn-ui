@@ -167,7 +167,7 @@ describe('UiTabBar fold', () => {
     expect(cap).toHaveClass('[translate:calc(27px-50%)_0]');
     expect(fill).toHaveClass('[translate:calc(100%-54px)_0]');
     expect(tab).toHaveClass('opacity-100');
-    expect(tab.querySelector('[data-tab-icon]')).toHaveClass('[translate:0_7.5px]');
+    expect(tab.querySelector('[data-tab-icon]')).toHaveClass('[translate:0_7px]');
     expect(tab.querySelector('[data-tab-label]')).toHaveClass('opacity-0');
     for (const link of screen.getAllByRole('link')) {
       expect(link.style.translate).toBe('');

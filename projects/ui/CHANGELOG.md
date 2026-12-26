@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.3
+
+### Fixed
+
+- The labels of `ui-tab-bar` go from 12px to 11px: a long one, such as "Portefeuille", ran into the round ends of the thumb on a 390px screen.
+
 ## 0.17.2
 
 ### Added

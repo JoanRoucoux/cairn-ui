@@ -97,9 +97,9 @@ const SWAPPED_ICON_CLASSES = 'has-[+[data-tab-icon-active]:not(:empty)]:hidden';
 
 const ACTIVE_ICON_CLASSES = `size-6 empty:hidden ${MOVE_CLASSES}`;
 
-const FOLDED_ICON_CLASSES = '[translate:0_7.5px]';
+const FOLDED_ICON_CLASSES = '[translate:0_7px]';
 
-const LABEL_CLASSES = 'text-caption leading-none transition-opacity motion-reduce:transition-none';
+const LABEL_CLASSES = 'text-[0.6875rem] leading-none transition-opacity motion-reduce:transition-none';
 
 const LABEL_SHOWN_CLASSES = 'opacity-100 duration-(--duration-move) ease-move';
 
