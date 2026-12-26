@@ -24,7 +24,7 @@ const meta: Meta = {
       description: {
         component: `Bottom navigation bar shown below \`64rem\`: a 62px regular glass pill, fixed 26px from each side and
 24px above \`env(safe-area-inset-bottom)\`, over a full width scroll edge fade to the ambient ground. One glass fill thumb
-slides under the active tab, over \`--duration-base\` on \`--ease-move\`. Below \`64rem\` the bar folds towards the active tab into a 62px circle while the page scrolls down: the row of tabs slides behind the closing glass, and the shadow closes with it, in one movement over \`--duration-move\` on \`--ease-move\`, and unfolds on scroll up, at the top, on a tap or when a tab receives focus. With no active tab it stays whole. An optional \`[tabIconActive]\` icon replaces the \`[tabIcon]\` one while its tab is active (a filled symbol for the current destination). \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
+slides under the active tab, over \`--duration-base\` on \`--ease-move\`. Below \`64rem\` the bar folds towards the active tab into a 62px circle while the page scrolls down: the row of tabs slides behind the closing glass, and the shadow closes with it, in one movement over \`--duration-move\` on \`--ease-move\`, and unfolds on scroll up, at the top, on a tap or when a tab receives focus. With no active tab it stays whole. Labels are 11px, so that a word of a dozen letters stays inside the round ends of the thumb on a 390px screen: keep them to one short word. An optional \`[tabIconActive]\` icon replaces the \`[tabIcon]\` one while its tab is active (a filled symbol for the current destination). \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
 
 The bar positions itself and the app pads the page content by the height it occupies so nothing hides
 behind it. While it is on the page the bar publishes that height (86px plus the safe area) as
@@ -343,5 +343,33 @@ export const FoldsTowardsTheLastTab: Story = {
   render: () => ({ template: fourTabs(3) }),
   play: async ({ canvasElement }) => {
     await foldsTowards(canvasElement, 3);
+  },
+};
+
+export const KeepsALongLabelInsideTheThumb: Story = {
+  name: 'Keeps a long label inside the thumb',
+  ...PHONE,
+  tags: ['!dev', '!autodocs'],
+  render: () => ({
+    template: `
+      <nav ui-tab-bar aria-label="Main">
+        ${['Portefeuille', 'Lignes', 'Répartition', 'Comptes']
+          .map((label, index) => `<a ui-tab href="#" ${index === 0 ? 'active' : ''}>${ICON(HOME)}${label}</a>`)
+          .join('')}
+      </nav>
+    `,
+  }),
+  play: async ({ canvasElement }) => {
+    await document.fonts.load('600 11px Rubik');
+    const thumb = canvasElement.querySelector('[data-tab-bar-thumb]')!.getBoundingClientRect();
+    const text = document.createRange();
+    text.selectNodeContents(canvasElement.querySelector('a[aria-current] [data-tab-label]')!);
+    const label = text.getBoundingClientRect();
+    const radius = thumb.height / 2;
+    const baseline = label.top + label.height * 0.8 - (thumb.top + radius);
+    const curve = radius - Math.sqrt(radius ** 2 - baseline ** 2);
+
+    await expect(label.left - thumb.left - curve).toBeGreaterThanOrEqual(1);
+    await expect(thumb.right - label.right - curve).toBeGreaterThanOrEqual(1);
   },
 };

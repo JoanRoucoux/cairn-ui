@@ -201,12 +201,12 @@ describe('UiTabBar', () => {
     expect(inactive).toHaveClass('text-(--muted-foreground)');
   });
 
-  it('sets the caption size on the label and size-6 on the icon slot', async () => {
+  it('sets an 11px label and size-6 on the icon slot', async () => {
     const { container } = await render(template, { imports: [UiTabBar, UiTab] });
 
     const label = container.querySelector('[data-tab-label]');
     const iconSlot = container.querySelector('[data-tab-icon]');
-    expect(label).toHaveClass('text-caption');
+    expect(label).toHaveClass('text-[0.6875rem]', 'leading-none');
     expect(iconSlot).toHaveClass('size-6');
   });
 
