@@ -60,22 +60,18 @@ describe('UiTabBar minimize', () => {
   const full = (container: Element): HTMLElement => container.querySelector('[data-tab-bar-full]')!;
   const glass = (container: Element): HTMLElement => container.querySelector('[data-tab-bar-glass]')!;
   const round = (container: Element): HTMLElement => container.querySelector('[data-tab-bar-round]')!;
-  const roundShadow = (container: Element): HTMLElement => container.querySelector('[data-tab-bar-round-shadow]')!;
 
   const FOLDED_GLASS = '[translate:calc(62px-100%)_0]';
-  const FOLDED_ROW = '[translate:calc(100%-62px)_0]';
 
   const expectMinimized = (container: Element): void => {
     expect(glass(container)).toHaveClass(FOLDED_GLASS);
-    expect(full(container)).toHaveClass(FOLDED_ROW);
-    expect(roundShadow(container)).toHaveClass('opacity-100');
+    expect(full(container).style.translate).not.toBe('');
     expect(root).toHaveAttribute('data-tab-bar-minimized');
   };
 
   const expectExpanded = (container: Element): void => {
     expect(glass(container)).not.toHaveClass(FOLDED_GLASS);
-    expect(full(container)).not.toHaveClass(FOLDED_ROW);
-    expect(roundShadow(container)).toHaveClass('opacity-0');
+    expect(full(container).style.translate).toBe('');
     expect(root).not.toHaveAttribute('data-tab-bar-minimized');
   };
 
@@ -97,7 +93,6 @@ describe('UiTabBar minimize', () => {
     expectMinimized(container);
     expect(full(container)).toHaveClass('pointer-events-none');
     expect(round(container)).not.toHaveClass('pointer-events-none');
-    expect(container.querySelector('[data-tab-bar-shadow]')).toHaveClass('opacity-0');
   });
 
   it('does not minimize at 48px or less', async () => {

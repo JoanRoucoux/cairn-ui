@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.8
+
+### Changed
+
+- The bundled snapshot describes `@joanroucoux/cairn-ui` 0.17.1 instead of 0.17.0.
+
 ## 0.1.7
 
 ### Changed
