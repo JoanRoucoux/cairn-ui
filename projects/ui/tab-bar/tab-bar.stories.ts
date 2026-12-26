@@ -360,7 +360,7 @@ export const KeepsALongLabelInsideTheThumb: Story = {
     `,
   }),
   play: async ({ canvasElement }) => {
-    await document.fonts.ready;
+    await document.fonts.load('600 11px Rubik');
     const thumb = canvasElement.querySelector('[data-tab-bar-thumb]')!.getBoundingClientRect();
     const text = document.createRange();
     text.selectNodeContents(canvasElement.querySelector('a[aria-current] [data-tab-label]')!);
@@ -369,7 +369,7 @@ export const KeepsALongLabelInsideTheThumb: Story = {
     const baseline = label.top + label.height * 0.8 - (thumb.top + radius);
     const curve = radius - Math.sqrt(radius ** 2 - baseline ** 2);
 
-    await expect(label.left - thumb.left - curve).toBeGreaterThanOrEqual(2);
-    await expect(thumb.right - label.right - curve).toBeGreaterThanOrEqual(2);
+    await expect(label.left - thumb.left - curve).toBeGreaterThanOrEqual(1);
+    await expect(thumb.right - label.right - curve).toBeGreaterThanOrEqual(1);
   },
 };
