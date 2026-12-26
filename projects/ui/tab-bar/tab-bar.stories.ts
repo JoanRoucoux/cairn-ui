@@ -24,7 +24,7 @@ const meta: Meta = {
       description: {
         component: `Bottom navigation bar shown below \`64rem\`: a 62px regular glass pill, fixed 26px from each side and
 24px above \`env(safe-area-inset-bottom)\`, over a full width scroll edge fade to the ambient ground. One glass fill thumb
-slides under the active tab. Below \`64rem\` the bar minimizes to a 62px round button while the page scrolls down and expands on scroll up, at the top, on a tap or when a tab receives focus. An optional \`[tabIconActive]\` icon replaces the \`[tabIcon]\` one while its tab is active (a filled symbol for the current destination). \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
+slides under the active tab, over \`--duration-base\` on \`--ease-move\`. Below \`64rem\` the bar folds towards the active tab into a 62px circle while the page scrolls down, in one movement over \`--duration-move\` on \`--ease-move\`, and unfolds on scroll up, at the top, on a tap or when a tab receives focus. With no active tab it stays whole. An optional \`[tabIconActive]\` icon replaces the \`[tabIcon]\` one while its tab is active (a filled symbol for the current destination). \`ui-nav-item\` is its sidebar counterpart on the desktop layout.
 
 The bar positions itself and the app pads the page content by the height it occupies so nothing hides
 behind it. While it is on the page the bar publishes that height (86px plus the safe area) as
@@ -89,12 +89,17 @@ export const FloatsAboveThePhoneEdge: Story = {
   }),
   play: async ({ canvasElement }) => {
     const rect = canvasElement.querySelector('nav')!.getBoundingClientRect();
-    const pill = canvasElement.querySelector('[data-tab-bar-pill]')!.getBoundingClientRect();
+    const glass = canvasElement.querySelector('[data-tab-bar-glass]')!;
+    const pill = glass.getBoundingClientRect();
     const fade = canvasElement.querySelector('[data-tab-bar-fade]')!.getBoundingClientRect();
 
     await expect(window.innerWidth - rect.width).toBeGreaterThanOrEqual(52);
     await expect(window.innerHeight - rect.bottom).toBeGreaterThanOrEqual(24);
     await expect(pill.height).toBe(62);
+    await expect(getComputedStyle(glass).borderTopWidth).toBe('0px');
+    await expect(getComputedStyle(glass).borderLeftWidth).toBe('0px');
+    await expect(getComputedStyle(glass.parentElement!, '::before').borderLeftWidth).toBe('1px');
+    await expect(getComputedStyle(glass, '::after').borderRightWidth).toBe('1px');
     await expect(fade.left).toBe(0);
     await expect(fade.width).toBeGreaterThanOrEqual(rect.width + 52);
     await expect(fade.bottom).toBe(window.innerHeight);
@@ -127,14 +132,14 @@ export const ThumbSlidesToTheActiveTab: Story = {
       canvas.getByRole('link', { name: 'Portfolio' }).getBoundingClientRect().left,
     );
 
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    await waitFor(() => expect(nav).not.toHaveAttribute('data-ui-settling'));
     nav.addEventListener('transitionrun', record);
     await userEvent.click(canvas.getByRole('button', { name: 'Navigate' }));
-    await new Promise((resolve) => setTimeout(resolve, 400));
+    await waitFor(() => expect(runs).toContain('transform'));
+    await waitFor(() => expect(nav.getAnimations({ subtree: true })).toHaveLength(0));
     nav.removeEventListener('transitionrun', record);
 
     await expect(canvas.getByRole('link', { name: 'Holdings' })).toHaveAttribute('aria-current', 'page');
-    await expect(runs).toContain('transform');
     await expect(runs.every((name) => name === 'transform')).toBe(true);
     await expect(thumb().getBoundingClientRect().left).toBe(
       canvas.getByRole('link', { name: 'Holdings' }).getBoundingClientRect().left,
@@ -163,30 +168,30 @@ export const MinimizesOnScroll: Story = {
   play: async ({ canvasElement }) => {
     const root = document.documentElement;
     const full = canvasElement.querySelector<HTMLElement>('[data-tab-bar-full]')!;
+    const glass = canvasElement.querySelector<HTMLElement>('[data-tab-bar-glass]')!;
     const round = canvasElement.querySelector<HTMLElement>('[data-tab-bar-round]')!;
+    const roundShadow = canvasElement.querySelector<HTMLElement>('[data-tab-bar-round-shadow]')!;
     const opacity = (element: HTMLElement): number => Number(getComputedStyle(element).opacity);
 
     await expect(root).not.toHaveAttribute('data-tab-bar-minimized');
-    await expect(opacity(full)).toBe(1);
-    await expect(opacity(round)).toBe(0);
+    await expect(glass.getBoundingClientRect().left).toBe(26);
+    await expect(opacity(roundShadow)).toBe(0);
 
     await scrollTo(400);
     await waitFor(() => expect(root).toHaveAttribute('data-tab-bar-minimized'));
-    await waitFor(() => expect(opacity(round)).toBe(1));
-    await expect(opacity(full)).toBe(0);
+    await waitFor(() => expect(opacity(roundShadow)).toBe(1));
     await expect(getComputedStyle(full).pointerEvents).toBe('none');
     await expect(round.getBoundingClientRect().width).toBe(62);
     await expect(round.getBoundingClientRect().left).toBe(26);
-    const band = full.getBoundingClientRect();
+    const band = round.getBoundingClientRect();
     const beside = document.elementFromPoint(window.innerWidth - 40, band.top + band.height / 2);
     await expect(canvasElement.querySelector('nav')!.contains(beside)).toBe(false);
-    await expect(round.querySelector('svg')).not.toBeNull();
     await expect(root.style.getPropertyValue('--tab-bar-height')).toBe('calc(86px + env(safe-area-inset-bottom))');
 
     await scrollTo(300);
     await waitFor(() => expect(root).not.toHaveAttribute('data-tab-bar-minimized'));
-    await waitFor(() => expect(opacity(full)).toBe(1));
-    await expect(opacity(round)).toBe(0);
+    await waitFor(() => expect(full.getBoundingClientRect().left).toBe(26));
+    await waitFor(() => expect(opacity(roundShadow)).toBe(0));
 
     await scrollTo(600);
     await waitFor(() => expect(root).toHaveAttribute('data-tab-bar-minimized'));
@@ -224,7 +229,107 @@ export const KeepsEveryTabFocusableWhileMinimized: Story = {
     await expect(links[0]).toHaveFocus();
     await waitFor(() => expect(root).not.toHaveAttribute('data-tab-bar-minimized'));
     await waitFor(() =>
-      expect(Number(getComputedStyle(links[0].closest<HTMLElement>('[data-tab-bar-full]')!).opacity)).toBe(1),
+      expect(links[0].closest<HTMLElement>('[data-tab-bar-full]')!.getBoundingClientRect().left).toBe(26),
     );
+    await waitFor(() => expect(Number(getComputedStyle(links[1]).opacity)).toBe(1));
+  },
+};
+
+const TAB_LABELS = ['Portfolio', 'Holdings', 'Allocation', 'Accounts'];
+
+const fourTabs = (active: number): string => `
+  <div style="height: 2400px"></div>
+  <nav ui-tab-bar aria-label="Main">
+    ${TAB_LABELS.map(
+      (label, index) =>
+        `<a ui-tab href="#" ${index === active ? 'active' : ''}>${ICON(HOME)}${ICON(HOME, 'tabIconActive', 'currentColor')}${label}</a>`,
+    ).join('')}
+  </nav>
+`;
+
+type Span = { left: number; right: number };
+
+const overlap = (a: Element, b: Element): Span & { width: number } => {
+  const first = a.getBoundingClientRect();
+  const second = b.getBoundingClientRect();
+  const left = Math.max(first.left, second.left);
+  const right = Math.min(first.right, second.right);
+
+  return { left, right, width: right - left };
+};
+
+const running = (nav: Element): Animation[] => nav.getAnimations({ subtree: true });
+
+const foldsTowards = async (canvasElement: HTMLElement, active: number): Promise<void> => {
+  const nav = canvasElement.querySelector('nav')!;
+  const glass = nav.querySelector<HTMLElement>('[data-tab-bar-glass]')!;
+  const links = [...nav.querySelectorAll('a')];
+  const tab = links[active]!;
+  const icon = tab.querySelector<HTMLElement>('[data-tab-icon-active]')!;
+  const cap = nav.querySelector<HTMLElement>('[data-tab-bar-thumb] > span')!;
+  const idle = links[active === 0 ? 3 : 0]!;
+  const properties = new Set<string>();
+  const record = (event: Event): void => {
+    properties.add((event as TransitionEvent).propertyName);
+  };
+
+  await waitFor(() => expect(nav).not.toHaveAttribute('data-ui-settling'));
+  const start = idle.getBoundingClientRect().left;
+  nav.addEventListener('transitionrun', record);
+
+  await scrollTo(400);
+  await waitFor(() => expect(running(nav).length).toBeGreaterThan(0));
+  const animations = running(nav);
+  animations.forEach((animation) => animation.pause());
+  await waitFor(() => expect(properties).toContain('translate'));
+
+  const widths: number[] = [];
+  for (const time of [0, 60, 120, 180, 240, 320, 400, 479]) {
+    animations.forEach((animation) => {
+      animation.currentTime = time;
+    });
+    widths.push(overlap(glass.parentElement!, glass).width);
+    await expect(Math.abs(idle.getBoundingClientRect().left - start)).toBeLessThanOrEqual(1);
+  }
+  await expect(widths[0]).toBeGreaterThan(widths[4]!);
+  await expect(widths[4]).toBeGreaterThan(widths[7]!);
+
+  animations.forEach((animation) => animation.finish());
+  await waitFor(() => expect(running(nav)).toHaveLength(0));
+  nav.removeEventListener('transitionrun', record);
+
+  const circle = overlap(glass.parentElement!, glass);
+  const bar = nav.getBoundingClientRect();
+  const glyph = icon.getBoundingClientRect();
+  const thumb = overlap(cap, cap.firstElementChild!);
+
+  await expect(circle.width).toBe(62);
+  await expect(circle.left).toBe(bar.left);
+  await expect(Math.abs(glyph.left + glyph.width / 2 - (bar.left + 31))).toBeLessThanOrEqual(1);
+  await expect(Math.abs(glyph.top + glyph.height / 2 - (bar.top + 31))).toBeLessThanOrEqual(1);
+  await expect(Math.abs(thumb.width - 54)).toBeLessThanOrEqual(0.5);
+  await expect(Math.abs(thumb.left - (bar.left + 4))).toBeLessThanOrEqual(0.5);
+  await expect(
+    [...properties].filter((name) => !['translate', 'transform', 'scale', 'opacity'].includes(name)),
+  ).toEqual([]);
+};
+
+export const FoldsTowardsTheFirstTab: Story = {
+  name: 'Folds towards the first tab',
+  ...PHONE,
+  tags: ['!dev', '!autodocs'],
+  render: () => ({ template: fourTabs(0) }),
+  play: async ({ canvasElement }) => {
+    await foldsTowards(canvasElement, 0);
+  },
+};
+
+export const FoldsTowardsTheLastTab: Story = {
+  name: 'Folds towards the last tab',
+  ...PHONE,
+  tags: ['!dev', '!autodocs'],
+  render: () => ({ template: fourTabs(3) }),
+  play: async ({ canvasElement }) => {
+    await foldsTowards(canvasElement, 3);
   },
 };

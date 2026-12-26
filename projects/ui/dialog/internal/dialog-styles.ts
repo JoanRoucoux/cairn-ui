@@ -2,9 +2,9 @@ export const DIALOG_STYLES = `
 dialog {
   --dialog-ease: var(--ease-sheet);
   transition:
-    transform var(--duration-base) var(--dialog-ease),
-    overlay var(--duration-base) allow-discrete,
-    display var(--duration-base) allow-discrete;
+    transform var(--duration-move) var(--dialog-ease),
+    overlay var(--duration-move) allow-discrete,
+    display var(--duration-move) allow-discrete;
   transform: translateY(var(--drag-y, 0px));
 }
 

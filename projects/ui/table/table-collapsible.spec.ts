@@ -78,7 +78,12 @@ describe('collapsible group band', () => {
 
     expect(host.open()).toBe(false);
     expect(button).toHaveAttribute('aria-expanded', 'false');
-    expect(button.querySelector('svg')).toHaveClass('-rotate-90', 'transition-transform', 'duration-(--duration-fast)');
+    expect(button.querySelector('svg')).toHaveClass(
+      '-rotate-90',
+      'transition-transform',
+      'duration-(--duration-fast)',
+      'ease-move',
+    );
     expect(rows[1]).toBeInTheDocument();
     expect(rows.map((row) => row.hidden)).toEqual([false, true, true]);
   });

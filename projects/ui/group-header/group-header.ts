@@ -37,7 +37,7 @@ const toHeadingLevel = (value: unknown): number => Math.min(6, Math.max(2, Math.
           <span class="flex min-w-0 items-center gap-2">
             <svg
               aria-hidden="true"
-              class="flex-none stroke-(--muted-foreground) transition-transform duration-(--duration-fast) ease-out"
+              class="ease-move flex-none stroke-(--muted-foreground) transition-transform duration-(--duration-fast)"
               fill="none"
               height="20"
               stroke-linecap="round"

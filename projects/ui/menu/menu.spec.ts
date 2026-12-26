@@ -70,7 +70,7 @@ describe('UiMenu', () => {
     );
   });
 
-  it('enters at the fast duration, leaves in 120 ms and draws its glass on the inner panel', async () => {
+  it('enters at the fast duration, leaves in --duration-exit and draws its glass on the inner panel', async () => {
     const { container } = await render(template, {
       imports: [UiMenu, UiMenuTrigger, UiMenuItem],
       componentProperties: { edited: vi.fn() },
@@ -79,7 +79,7 @@ describe('UiMenu', () => {
     const menu = container.querySelector('ui-menu') as HTMLElement;
     const panel = menu.querySelector('[data-menu-panel]') as HTMLElement;
 
-    expect(menu).toHaveClass('duration-(--duration-fast)', 'not-open:duration-[120ms]');
+    expect(menu).toHaveClass('duration-(--duration-fast)', 'not-open:duration-(--duration-exit)');
     expect(menu.className).not.toMatch(/glass-thick|bg-\(--elevated\)/);
     expect(panel).toHaveClass('glass-thick', 'rounded-container', 'p-1');
     expect(panel.className).not.toMatch(/transition|opacity|scale/);

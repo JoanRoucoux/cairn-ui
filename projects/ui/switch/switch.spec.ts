@@ -25,6 +25,8 @@ describe('UiSwitch', () => {
 
     expect(screen.getByRole('switch', { name: 'Hide amounts' })).toHaveClass(
       'after:transition-transform',
+      'after:duration-(--duration-fast)',
+      'after:ease-move',
       'motion-reduce:after:transition-none',
     );
   });

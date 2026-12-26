@@ -144,6 +144,8 @@ describe('UiSegmented', () => {
 
     expect(fixture.nativeElement.querySelector('[data-thumb]')).toHaveClass(
       'transition-transform',
+      'duration-(--duration-base)',
+      'ease-move',
       'motion-reduce:transition-none',
     );
   });

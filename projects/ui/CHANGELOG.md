@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.17.0
+
+### Added
+
+- `--ease-move` (`cubic-bezier(0.2, 0.1, 0.25, 1)`, with the `ease-move` utility) for what is already on screen and moves, and `--duration-move` (480ms, 150ms under reduced motion) for large movements.
+
+### Changed
+
+- `ui-tab-bar` folds towards the active tab in one continuous movement instead of cross fading into a round button. With no active tab it no longer minimizes.
+- The DOM of `ui-tab-bar` changed: there is a single glass (`data-tab-bar-glass`) holding the row (`data-tab-bar-full`), `data-tab-bar-pill`, `data-tab-bar-round-panel`, `data-tab-bar-round-button` and `data-tab-bar-round-icon` are gone, and `data-tab-bar-round` is now the button itself, with no icon of its own.
+- The thumb of `ui-segmented` moves over `--duration-base` instead of `--duration-fast`. It, the knob of the switch, the chevrons of `ui-group-header` and the collapsible table and `uiFlipList` move on `--ease-move`.
+- A dialog's bottom sheet rises over `--duration-move`.
+- A menu leaves over `--duration-exit` instead of 120ms.
+
 ## 0.16.1
 
 ### Changed

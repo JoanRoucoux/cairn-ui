@@ -18,7 +18,7 @@ const meta: Meta = {
       description: {
         component: `\`[uiFlipList]\` on a list container slides the remaining items into place when one is removed or
 inserted. It measures every item before and after the change (FLIP), from the top of the list itself, then
-animates the shift in \`translateY\` over \`--duration-base\` with \`--ease-out\`. The list needs no
+animates the shift in \`translateY\` over \`--duration-base\` with \`--ease-move\`. The list needs no
 \`position: relative\`, and a list that moved on the page in the meantime slides by the gap only.
 
 The items are the direct children of the list, unless some are marked \`uiFlipItem\`: the list then follows
