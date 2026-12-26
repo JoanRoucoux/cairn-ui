@@ -10,9 +10,9 @@ const template = `
   </nav>`;
 
 describe('UiTabBar minimize', () => {
-  const iconTemplate = `
+  const minimizeTemplate = `
     <nav ui-tab-bar [minimize]="minimize">
-      <a ui-tab active href="/"><svg tabIcon id="outline"></svg><svg tabIconActive id="filled"></svg>Portfolio</a>
+      <a ui-tab active href="/"><svg tabIcon></svg>Portfolio</a>
       <a ui-tab href="/holdings"><svg tabIcon></svg>Holdings</a>
     </nav>`;
 
@@ -57,29 +57,47 @@ describe('UiTabBar minimize', () => {
     vi.restoreAllMocks();
   });
 
-  const full = (container: Element): Element => container.querySelector('[data-tab-bar-full]')!;
-  const round = (container: Element): Element => container.querySelector('[data-tab-bar-round]')!;
+  const full = (container: Element): HTMLElement => container.querySelector('[data-tab-bar-full]')!;
+  const glass = (container: Element): HTMLElement => container.querySelector('[data-tab-bar-glass]')!;
+  const round = (container: Element): HTMLElement => container.querySelector('[data-tab-bar-round]')!;
+  const roundShadow = (container: Element): HTMLElement => container.querySelector('[data-tab-bar-round-shadow]')!;
 
-  it('starts expanded: the pill shown, the round button hidden', async () => {
+  const FOLDED_GLASS = '[translate:calc(62px-100%)_0]';
+  const FOLDED_ROW = '[translate:calc(100%-62px)_0]';
+
+  const expectMinimized = (container: Element): void => {
+    expect(glass(container)).toHaveClass(FOLDED_GLASS);
+    expect(full(container)).toHaveClass(FOLDED_ROW);
+    expect(roundShadow(container)).toHaveClass('opacity-100');
+    expect(root).toHaveAttribute('data-tab-bar-minimized');
+  };
+
+  const expectExpanded = (container: Element): void => {
+    expect(glass(container)).not.toHaveClass(FOLDED_GLASS);
+    expect(full(container)).not.toHaveClass(FOLDED_ROW);
+    expect(roundShadow(container)).toHaveClass('opacity-0');
+    expect(root).not.toHaveAttribute('data-tab-bar-minimized');
+  };
+
+  it('starts expanded: the row in place, the round button hidden', async () => {
     const { container } = await render(template, { imports: [UiTabBar, UiTab] });
 
-    expect(full(container)).toHaveClass('opacity-100', 'scale-100');
-    expect(round(container)).toHaveClass('opacity-0', 'scale-80', 'pointer-events-none');
-    expect(root).not.toHaveAttribute('data-tab-bar-minimized');
+    expectExpanded(container);
+    expect(round(container)).toHaveClass('pointer-events-none');
   });
 
-  it('minimizes when scrolling down past 48px, and swaps the layers', async () => {
+  it('minimizes when scrolling down past 48px, and slides the glass against the row', async () => {
     const { container, fixture } = await render(template, { imports: [UiTabBar, UiTab] });
 
     await scrollTo(40, fixture);
-    expect(full(container)).toHaveClass('opacity-100');
+    expectExpanded(container);
 
     await scrollTo(60, fixture);
 
-    expect(full(container)).toHaveClass('opacity-0', 'scale-90', 'pointer-events-none', 'origin-left');
-    expect(round(container)).toHaveClass('opacity-100', 'scale-100');
+    expectMinimized(container);
+    expect(full(container)).toHaveClass('pointer-events-none');
     expect(round(container)).not.toHaveClass('pointer-events-none');
-    expect(root).toHaveAttribute('data-tab-bar-minimized');
+    expect(container.querySelector('[data-tab-bar-shadow]')).toHaveClass('opacity-0');
   });
 
   it('does not minimize at 48px or less', async () => {
@@ -87,19 +105,40 @@ describe('UiTabBar minimize', () => {
 
     await scrollTo(48, fixture);
 
-    expect(full(container)).toHaveClass('opacity-100');
+    expectExpanded(container);
   });
 
-  const expectMinimized = (container: Element): void => {
-    expect(full(container)).toHaveClass('opacity-0');
-    expect(root).toHaveAttribute('data-tab-bar-minimized');
-  };
+  it('never folds without an active tab, so the round button never comes up empty', async () => {
+    const { container, fixture } = await render(
+      `<nav ui-tab-bar>
+        <a ui-tab href="/"><svg tabIcon></svg>Portfolio</a>
+        <a ui-tab href="/holdings"><svg tabIcon></svg>Holdings</a>
+      </nav>`,
+      { imports: [UiTabBar, UiTab] },
+    );
 
-  const expectExpanded = (container: Element): void => {
-    expect(full(container)).toHaveClass('opacity-100');
-    expect(round(container)).toHaveClass('opacity-0');
-    expect(root).not.toHaveAttribute('data-tab-bar-minimized');
-  };
+    await scrollTo(200, fixture);
+
+    expectExpanded(container);
+  });
+
+  it('unfolds when the active tab goes away while folded', async () => {
+    const { container, fixture, rerender } = await render(
+      `<nav ui-tab-bar>
+        <a ui-tab href="#" [active]="current === 0">A</a>
+        <a ui-tab href="#" [active]="current === 1">B</a>
+      </nav>`,
+      { imports: [UiTabBar, UiTab], componentProperties: { current: 0 } },
+    );
+
+    await scrollTo(200, fixture);
+    expectMinimized(container);
+
+    await rerender({ componentProperties: { current: 2 } });
+    await fixture.whenStable();
+
+    expectExpanded(container);
+  });
 
   it('expands on a scroll up', async () => {
     const { container, fixture } = await render(template, { imports: [UiTabBar, UiTab] });
@@ -129,10 +168,10 @@ describe('UiTabBar minimize', () => {
     await scrollTo(200, fixture);
     expectMinimized(container);
 
-    await userEvent.click(container.querySelector('[data-tab-bar-round-button]')!);
+    await userEvent.click(round(container)!);
 
     expectExpanded(container);
-    expect(container.querySelector('[data-tab-bar-round-button]')).not.toHaveFocus();
+    expect(round(container)).not.toHaveFocus();
 
     await scrollTo(260, fixture);
 
@@ -163,6 +202,7 @@ describe('UiTabBar minimize', () => {
       expect(link.closest('[aria-hidden="true"]')).toBeNull();
     }
     expect(full(container)).not.toHaveClass('hidden');
+    expect(full(container)).not.toHaveClass('opacity-0');
   });
 
   it('does not minimize while a tab holds keyboard focus', async () => {
@@ -174,7 +214,7 @@ describe('UiTabBar minimize', () => {
     expectExpanded(container);
   });
 
-  it('only lets the visible layer take pointer events, so the host never swallows a tap', async () => {
+  it('only lets the visible part take pointer events, so the host never swallows a tap', async () => {
     const { container, fixture } = await render(template, { imports: [UiTabBar, UiTab] });
 
     expect(container.querySelector('nav')).toHaveClass('pointer-events-none');
@@ -184,6 +224,7 @@ describe('UiTabBar minimize', () => {
     await scrollTo(200, fixture);
 
     expect(full(container)).toHaveClass('pointer-events-none');
+    expect(full(container)).not.toHaveClass('pointer-events-auto');
     expect(round(container)).toHaveClass('pointer-events-auto');
   });
 
@@ -201,7 +242,7 @@ describe('UiTabBar minimize', () => {
   });
 
   it('expands when minimize is turned off while minimized', async () => {
-    const { container, fixture, rerender } = await render(iconTemplate, {
+    const { container, fixture, rerender } = await render(minimizeTemplate, {
       imports: [UiTabBar, UiTab],
       componentProperties: { minimize: true },
     });
@@ -220,13 +261,13 @@ describe('UiTabBar minimize', () => {
     const { container, fixture } = await render(template, { imports: [UiTabBar, UiTab] });
 
     await scrollTo(200, fixture);
-    expect(full(container)).toHaveClass('opacity-100');
+    expectExpanded(container);
 
     phone = true;
     change();
     await fixture.whenStable();
 
-    expect(full(container)).toHaveClass('opacity-0');
+    expectMinimized(container);
   });
 
   it('never minimizes without matchMedia', async () => {
@@ -235,18 +276,18 @@ describe('UiTabBar minimize', () => {
 
     await scrollTo(200, fixture);
 
-    expect(full(container)).toHaveClass('opacity-100');
+    expectExpanded(container);
   });
 
   it('never minimizes when minimize is off', async () => {
-    const { container, fixture } = await render(iconTemplate, {
+    const { container, fixture } = await render(minimizeTemplate, {
       imports: [UiTabBar, UiTab],
       componentProperties: { minimize: false },
     });
 
     await scrollTo(200, fixture);
 
-    expect(full(container)).toHaveClass('opacity-100');
+    expectExpanded(container);
   });
 
   it('removes the root attribute when destroyed', async () => {
@@ -269,68 +310,15 @@ describe('UiTabBar minimize', () => {
     expect(root.style.getPropertyValue('--tab-bar-minimized')).toBe('');
   });
 
-  it('animates only the two wrappers, never an element carrying glass, and only the opacity under reduced motion', async () => {
-    const { container } = await render(template, { imports: [UiTabBar, UiTab] });
-
-    for (const wrapper of [full(container), round(container)]) {
-      expect(wrapper).toHaveClass(
-        'transition-[opacity,scale]',
-        'duration-(--duration-base)',
-        'ease-(--ease-out)',
-        'motion-reduce:transition-[opacity]',
-      );
-      expect(wrapper.className).not.toContain('glass-');
-      expect(wrapper.className).not.toContain('backdrop');
-    }
-    for (const glass of container.querySelectorAll('.glass-regular')) {
-      expect(glass.className).not.toContain('transition');
-    }
-    expect(container.querySelectorAll('.glass-regular')).toHaveLength(2);
-    expect(round(container)).toContainElement(container.querySelector('[data-tab-bar-round-panel]'));
-  });
-
   it('makes the round button a pointer only target outside the tab order', async () => {
     const { container } = await render(template, { imports: [UiTabBar, UiTab] });
 
-    const button = container.querySelector('[data-tab-bar-round-button]');
+    const button = round(container);
+    expect(button.localName).toBe('button');
     expect(button).toHaveAttribute('type', 'button');
     expect(button).toHaveAttribute('aria-hidden', 'true');
     expect(button).toHaveAttribute('tabindex', '-1');
-    expect(button).toHaveClass('cursor-pointer');
+    expect(button).toHaveClass('cursor-pointer', 'touch-manipulation');
     expect(screen.queryByRole('button')).toBeNull();
-  });
-
-  it('shows a copy of the filled icon of the active tab in the round button', async () => {
-    const { container } = await render(iconTemplate, {
-      imports: [UiTabBar, UiTab],
-      componentProperties: { minimize: true },
-    });
-
-    const icon = container.querySelector('[data-tab-bar-round-icon]')!;
-    expect(icon.querySelector('#filled')).not.toBeNull();
-    expect(icon.querySelector('#outline')).toBeNull();
-    expect(container.querySelector('[data-tab-icon-active] #filled')).not.toBeNull();
-  });
-
-  it('falls back to the plain icon, follows the active tab, and stays empty without one', async () => {
-    const { container, rerender, fixture } = await render(
-      `<nav ui-tab-bar>
-        <a ui-tab href="#" [active]="current === 0"><svg tabIcon id="a"></svg>A</a>
-        <a ui-tab href="#" [active]="current === 1"><svg tabIcon id="b"></svg>B</a>
-      </nav>`,
-      { imports: [UiTabBar, UiTab], componentProperties: { current: 0 } },
-    );
-    const icon = container.querySelector('[data-tab-bar-round-icon]')!;
-
-    expect(icon.querySelector('#a')).not.toBeNull();
-
-    await rerender({ componentProperties: { current: 1 } });
-    await fixture.whenStable();
-    expect(icon.querySelector('#b')).not.toBeNull();
-    expect(icon.querySelector('#a')).toBeNull();
-
-    await rerender({ componentProperties: { current: 2 } });
-    await fixture.whenStable();
-    expect(icon).toBeEmptyDOMElement();
   });
 });

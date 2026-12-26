@@ -2,6 +2,7 @@ import { type RenderResult, render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 
 import { UiDialog } from './dialog';
+import { DIALOG_STYLES } from './internal/dialog-styles';
 
 const renderDialog = (open = true): Promise<RenderResult<unknown> & { onDismissed: ReturnType<typeof vi.fn> }> => {
   const onDismissed = vi.fn();
@@ -335,5 +336,30 @@ describe('UiDialog', () => {
     });
 
     expect(container.querySelector('dialog')).not.toHaveAttribute('aria-describedby');
+  });
+});
+
+describe('dialog motion', () => {
+  const rules = (query: 'phone' | 'reduced' | 'desktop'): string => {
+    const [phone, rest] = DIALOG_STYLES.split('@media (prefers-reduced-motion: reduce)') as [string, string];
+    const [reduced, desktop] = rest.split('@media (min-width: 64rem)') as [string, string];
+    return { phone, reduced, desktop }[query];
+  };
+
+  it('raises the sheet in --duration-move and leaves in --duration-exit', () => {
+    const phone = rules('phone');
+
+    expect(phone).toContain('transform var(--duration-move) var(--dialog-ease)');
+    expect(phone).toContain('overlay var(--duration-move) allow-discrete');
+    expect(phone).toContain('display var(--duration-move) allow-discrete');
+    expect(phone).toContain('transition-duration: var(--duration-exit)');
+    expect(phone).not.toContain('--duration-base');
+  });
+
+  it('keeps the reduced motion fade, the desktop dialog and the backdrop on --duration-base', () => {
+    for (const block of [rules('reduced'), rules('desktop')]) {
+      expect(block).toContain('var(--duration-base)');
+      expect(block).not.toContain('--duration-move');
+    }
   });
 });

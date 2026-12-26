@@ -239,7 +239,7 @@ export type GroupSize = (typeof GROUP_SIZES)[number];
           <span class="flex min-w-0 items-center gap-2.5">
             <svg
               aria-hidden="true"
-              class="flex-none stroke-(--muted-foreground) transition-transform duration-(--duration-fast) ease-out"
+              class="ease-move flex-none stroke-(--muted-foreground) transition-transform duration-(--duration-fast)"
               fill="none"
               height="18"
               stroke-linecap="round"

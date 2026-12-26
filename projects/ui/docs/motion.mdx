@@ -4,28 +4,38 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Motion
 
-Only `transform` and `opacity` animate anywhere in Cairn. Never `ease-in`: something that appears or moves always
-eases out, so it settles rather than lunges. Exits are faster than entries. Nothing animates on page entry: the
-dashboard opens several times a day, and a screen that replays its own arrival every time reads as slow.
+Movement only uses `translate`, `transform`, `scale` and `opacity`, never a size or a position that reflows the page.
+Never `ease-in`: it lunges. Each role below has one curve; only a chart morphing between two ranges keeps its own. Exits are faster than entries. Nothing animates on page
+entry: the dashboard opens several times a day, and a screen that replays its own arrival every time reads as slow.
+
+## Roles
+
+| Role                              | Curve          | Duration                                                                                                          |
+| --------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Appears or disappears             | `--ease-out`   | `--duration-fast` or `--duration-base`, and `--duration-exit` to leave                                            |
+| Already on screen, and moves      | `--ease-move`  | `--duration-fast` for small parts, `--duration-base` for thumbs and lists, `--duration-move` for the tab bar fold |
+| Sheet rising from the bottom edge | `--ease-sheet` | `--duration-move`, and `--duration-exit` to leave                                                                 |
 
 ## Durations
 
-| Token                  | Value  | For                                                                 |
-| ---------------------- | ------ | ------------------------------------------------------------------- |
-| `--duration-press`     | 120ms  | Press feedback, on pointer down                                     |
-| `--duration-fast`      | 180ms  | Menus, the segmented control's thumb                                |
-| `--duration-base`      | 260ms  | Dialogs, sheets, the drawer, list-to-detail, a chart's range change |
-| `--duration-exit`      | 180ms  | Every exit                                                          |
-| `--duration-spin`      | 800ms  | One turn of the button spinner (1600ms under reduced motion)        |
-| `--duration-highlight` | 1200ms | A freshly edited row fading back (600ms under reduced motion)       |
-| `--toast-duration`     | 5000ms | How long a confirmation stays (an error stays until closed)         |
+| Token                  | Value  | For                                                                                                                                                |
+| ---------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--duration-press`     | 120ms  | Press feedback, on pointer down                                                                                                                    |
+| `--duration-fast`      | 180ms  | Menus, hover fills, the switch knob, chevrons                                                                                                      |
+| `--duration-base`      | 260ms  | The desktop dialog, the drawer, the segmented and tab bar thumbs, list reflow, list-to-detail, a chart's range change (150ms under reduced motion) |
+| `--duration-move`      | 480ms  | The tab bar fold and a dialog's bottom sheet (150ms under reduced motion)                                                                          |
+| `--duration-exit`      | 180ms  | Every exit                                                                                                                                         |
+| `--duration-spin`      | 800ms  | One turn of the button spinner (1600ms under reduced motion)                                                                                       |
+| `--duration-highlight` | 1200ms | A freshly edited row fading back (600ms under reduced motion)                                                                                      |
+| `--toast-duration`     | 5000ms | How long a confirmation stays (an error stays until closed)                                                                                        |
 
 ## Curves
 
-| Token          | Value                            | For                                                        |
-| -------------- | -------------------------------- | ---------------------------------------------------------- |
-| `--ease-out`   | `cubic-bezier(0.23, 1, 0.32, 1)` | Anything that appears or moves                             |
-| `--ease-sheet` | `cubic-bezier(0.32, 0.72, 0, 1)` | Sheets rising from the bottom of the screen, and back down |
+| Token          | Value                             | For                                                                             |
+| -------------- | --------------------------------- | ------------------------------------------------------------------------------- |
+| `--ease-out`   | `cubic-bezier(0.23, 1, 0.32, 1)`  | Anything that appears or disappears                                             |
+| `--ease-move`  | `cubic-bezier(0.2, 0.1, 0.25, 1)` | Anything already on screen that moves: thumbs, knobs, chevrons, lists, the fold |
+| `--ease-sheet` | `cubic-bezier(0.32, 0.72, 0, 1)`  | Sheets rising from the bottom of the screen, and back down                      |
 
 ## Scales
 
@@ -37,7 +47,7 @@ dashboard opens several times a day, and a screen that replays its own arrival e
 
 ## Reduced motion
 
-`tokens.css` neutralizes all three under `prefers-reduced-motion: reduce`, with no component-side branching:
+`tokens.css` neutralizes the scales and the pulse and shortens the movements under `prefers-reduced-motion: reduce`:
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -45,6 +55,7 @@ dashboard opens several times a day, and a screen that replays its own arrival e
     --press-scale: 1; /* a press no longer scales */
     --enter-scale: 1; /* a dialog or menu fades in instead of scaling up */
     --duration-base: 150ms; /* slides and scales become short fades */
+    --duration-move: 150ms;
     --pulse-duration: 0ms; /* the skeleton stops pulsing */
     --duration-highlight: 600ms;
     --duration-spin: 1600ms;
@@ -53,5 +64,5 @@ dashboard opens several times a day, and a screen that replays its own arrival e
 ```
 
 Because every animated component reads its scale, duration and curve from these custom properties instead of a
-hardcoded value, asking for reduced motion turns every scale into a no-op and every pulse into a static fill without
-a single `@media` query inside a component.
+hardcoded value, asking for reduced motion turns every scale into a no-op and every pulse into a static fill. A part
+that travels across the screen (a thumb, the folding tab bar) also drops its transition and jumps into place.

@@ -22,22 +22,12 @@ describe('UiTabBar', () => {
     );
     expect(nav.className).not.toMatch(/glass-|rounded-pill|\bp-/);
 
-    const pill = container.querySelector('[data-tab-bar-pill]');
-    expect(pill).toHaveClass(
-      'relative',
-      'glass-regular',
-      'rounded-pill',
-      'p-1',
-      'grid',
-      'grid-flow-col',
-      'auto-cols-fr',
-      'items-stretch',
-      'h-full',
-      'forced-colors:border',
-    );
-    expect(pill?.className).not.toContain('transition');
-    expect(pill).toContainElement(screen.getByRole('link', { name: 'Portfolio' }));
-    expect(screen.getByRole('link', { name: 'Portfolio' })).toHaveClass('h-[52px]');
+    const glass = container.querySelector('[data-tab-bar-glass]');
+    const row = container.querySelector('[data-tab-bar-full]');
+    expect(glass).toHaveClass('glass-regular', 'rounded-pill', 'absolute', 'inset-0');
+    expect(row).toHaveClass('p-1', 'grid', 'grid-flow-col', 'auto-cols-fr', 'items-stretch', 'absolute', 'inset-0');
+    expect(row).toContainElement(screen.getByRole('link', { name: 'Portfolio' }));
+    expect(screen.getByRole('link', { name: 'Portfolio' })).toHaveClass('h-[52px]', 'self-center');
   });
 
   it('renders a full width scroll edge fade before the pill, with no mask, going opaque under the fallbacks', async () => {
@@ -59,7 +49,7 @@ describe('UiTabBar', () => {
     expect(fade?.className).not.toContain('mask');
     expect(fade?.className).not.toContain('-z-10');
     expect(container.querySelector('nav')?.firstElementChild).toBe(fade);
-    expect(fade?.nextElementSibling).toBe(container.querySelector('[data-tab-bar-full]'));
+    expect(fade?.nextElementSibling).toBe(container.querySelector('[data-tab-bar-shadow]'));
   });
 
   it('keeps the active tab free of any fill and keeps its forced colors indicator', async () => {
@@ -94,27 +84,28 @@ describe('UiTabBar', () => {
       expect(container.querySelector('[data-tab-bar-thumb]')).toBeNull();
     });
 
-    it('is a glass fill pill that transitions only its transform, inside the pill that carries the glass', async () => {
+    it('is a glass fill pill clipped by a second one, inside the pill that carries the glass', async () => {
       const { container } = await render(template, { imports: [UiTabBar, UiTab] });
 
       const thumb = container.querySelector('[data-tab-bar-thumb]') as HTMLElement;
-      const pill = container.querySelector('[data-tab-bar-pill]') as HTMLElement;
+      const glass = container.querySelector('[data-tab-bar-glass]') as HTMLElement;
+      const cap = thumb.firstElementChild as HTMLElement;
+      const fill = cap.firstElementChild as HTMLElement;
       expect(thumb).toHaveAttribute('aria-hidden', 'true');
       expect(thumb).toHaveClass(
         'absolute',
         'top-1',
         'bottom-1',
         'left-1',
-        'glass-fill',
-        'rounded-pill',
         'transition-transform',
         'duration-(--duration-base)',
-        'ease-(--ease-out)',
+        'ease-move',
         'motion-reduce:transition-none',
       );
-      expect(thumb).not.toHaveClass('glass-regular');
-      expect(pill).toContainElement(thumb);
-      expect(thumb).not.toBe(pill);
+      expect(cap).toHaveClass('absolute', 'inset-0', 'overflow-clip', 'rounded-pill');
+      expect(fill).toHaveClass('absolute', 'inset-0', 'glass-fill', 'rounded-pill', 'forced-colors:outline-1');
+      expect(thumb.querySelector('.glass-regular')).toBeNull();
+      expect(glass).toContainElement(thumb);
       expect(thumb.nextElementSibling).toBe(screen.getByRole('link', { name: 'Portfolio' }));
     });
 
@@ -177,11 +168,12 @@ describe('UiTabBar', () => {
     await render(template, { imports: [UiTabBar, UiTab] });
 
     expect(screen.getByRole('link', { name: 'Holdings' })).toHaveClass(
-      'transition-transform',
-      'duration-(--duration-press)',
-      'ease-out',
+      'transition-[scale,translate,opacity]',
+      '[transition-duration:var(--duration-press),var(--duration-move),var(--duration-base)]',
+      '[transition-timing-function:var(--ease-out),var(--ease-move),var(--ease-out)]',
       'active:scale-(--press-scale)',
     );
+    expect(screen.getByRole('link', { name: 'Holdings' })).not.toHaveClass('transition-transform');
   });
 
   it('marks the active tab current, bold and on the foreground color', async () => {

@@ -120,7 +120,7 @@ export class UiFlipList {
     }
 
     const duration = readDuration(this.host, '--duration-base', 260);
-    const easing = readEasing(this.host, '--ease-out', 'ease-out');
+    const easing = readEasing(this.host, '--ease-move', 'cubic-bezier(0.2, 0.1, 0.25, 1)');
     const moved = (element: HTMLElement): number => (before.get(element) ?? 0) - (after.get(element) ?? 0);
 
     for (const [element] of after) {

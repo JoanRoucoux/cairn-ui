@@ -135,10 +135,11 @@ export const StaysAboveTheMinimizedTabBar: Story = {
     const canvas = within(canvasElement);
     const bar = canvasElement.querySelector('ui-action-bar')!;
     const round = canvasElement.querySelector('[data-tab-bar-round]')!;
+    const roundShadow = canvasElement.querySelector('[data-tab-bar-round-shadow]')!;
 
     window.scrollTo({ top: 400, behavior: 'instant' });
     await waitFor(() => expect(document.documentElement).toHaveAttribute('data-tab-bar-minimized'));
-    await waitFor(() => expect(Number(getComputedStyle(round).opacity)).toBe(1));
+    await waitFor(() => expect(Number(getComputedStyle(roundShadow).opacity)).toBe(1));
 
     await expect(canvas.getByRole('button', { name: 'Sell' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Buy' })).toBeVisible();

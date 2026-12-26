@@ -67,7 +67,7 @@ describe('UiGroupHeader', () => {
       const chevron = screen.getByRole('button').querySelector('svg');
 
       expect(chevron).toHaveAttribute('width', '20');
-      expect(chevron).toHaveClass('transition-transform', 'duration-(--duration-fast)');
+      expect(chevron).toHaveClass('transition-transform', 'duration-(--duration-fast)', 'ease-move');
       expect(chevron).not.toHaveClass('-rotate-90');
 
       await userEvent.click(screen.getByRole('button'));

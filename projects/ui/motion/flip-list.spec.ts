@@ -125,7 +125,17 @@ describe('UiFlipList', () => {
         { transform: `translateY(${ROW}px)` },
         { transform: 'translateY(0)' },
       ]);
-      expect(animate.mock.calls[0]?.[1]).toEqual({ duration: 260, easing: 'ease-out' });
+      expect(animate.mock.calls[0]?.[1]).toEqual({ duration: 260, easing: 'cubic-bezier(0.2, 0.1, 0.25, 1)' });
+    });
+
+    it('takes its curve and duration from --ease-move and --duration-base', async () => {
+      const { list, change } = await setup(ListHost);
+      list.style.setProperty('--ease-move', 'linear');
+      list.style.setProperty('--duration-base', '150ms');
+
+      await change(setItems(['a', 'c']));
+
+      expect(animate.mock.calls[0]?.[1]).toEqual({ duration: 150, easing: 'linear' });
     });
 
     it('moves the children after a re-inserted one down from where they were', async () => {
